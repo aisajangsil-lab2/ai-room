@@ -1,0 +1,502 @@
+<!DOCTYPE html>
+<html lang="ko" data-wide>
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<meta name="color-scheme" content="light dark">
+<meta name="description" content="영준님의 AI 작업실 — 자주 쓰는 AI와 협업 공간을 한 화면에서 여는 바로가기 앱">
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="theme-color" content="#f7f3ea" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#111620" media="(prefers-color-scheme: dark)">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="AI 모음방">
+<meta name="application-name" content="AI 모음방">
+<link rel="icon" type="image/png" sizes="192x192" href="icon-192.png">
+<link rel="icon" type="image/png" sizes="512x512" href="icon-512.png">
+<link rel="apple-touch-icon" href="icon-192.png">
+<title>AI 모음방</title>
+<style>
+  :root{
+    color-scheme: light dark;
+    --bg:#f7f3ea;
+    --card:#ffffff;
+    --text:#1c1a16;
+    --sub:#55514a;
+    --muted:#837d72;
+    --border:#e7e0d2;
+    --accent:#c9721a;
+    --pin-bg:#fff9ec;
+    --pin-line:#ecd9b4;
+    --glow:rgba(201,114,26,.16);
+    --shadow:0 2px 8px rgba(72,52,20,.09);
+    --ring:rgba(201,114,26,.45);
+  }
+  @media (prefers-color-scheme: dark){
+    :root{
+      --bg:#111620;
+      --card:#1b222d;
+      --text:#f2f4f7;
+      --sub:#b9c2cd;
+      --muted:#8a95a2;
+      --border:#2a3340;
+      --accent:#f2ad55;
+      --pin-bg:#1e1b13;
+      --pin-line:#4a3b21;
+      --glow:rgba(242,173,85,.12);
+      --shadow:none;
+      --ring:rgba(242,173,85,.55);
+    }
+  }
+  *{box-sizing:border-box}
+  [hidden]{display:none !important}
+  html{ -webkit-text-size-adjust:100%; }
+  body{
+    margin:0;
+    background:var(--bg);
+    background-image:
+      radial-gradient(140% 55% at 50% -12%, var(--glow), transparent 72%),
+      repeating-linear-gradient(0deg, rgba(128,110,80,.045) 0 1px, transparent 1px 44px);
+    color:var(--text);
+    font-family:"Pretendard",-apple-system,BlinkMacSystemFont,system-ui,"Apple SD Gothic Neo","Malgun Gothic",sans-serif;
+    line-height:1.5;
+    -webkit-font-smoothing:antialiased;
+    padding:0 16px calc(44px + env(safe-area-inset-bottom));
+  }
+  .wrap{max-width:1000px;margin:0 auto}
+
+  header{padding:26px 4px 4px}
+  .badge{
+    display:inline-flex;align-items:center;gap:7px;
+    font-size:13.5px;font-weight:700;letter-spacing:.02em;
+    color:var(--accent);
+    background:var(--pin-bg);
+    border:1px solid var(--pin-line);
+    border-radius:999px;
+    padding:5px 13px;
+  }
+  .badge .dot{width:7px;height:7px;border-radius:50%;background:var(--accent);display:inline-block}
+  h1{
+    font-family:"Jua","Pretendard",system-ui,sans-serif;
+    font-size:37px;line-height:1.18;font-weight:400;
+    margin:12px 0 0;letter-spacing:-.01em;
+  }
+  h1 .sm{display:block;font-family:"Pretendard",system-ui,sans-serif;font-size:15px;font-weight:600;color:var(--sub);letter-spacing:0;margin-top:9px;line-height:1.45}
+  .rule{height:4px;width:64px;border-radius:4px;background:var(--accent);margin:16px 0 4px;opacity:.9}
+
+  section{margin-top:26px}
+  .sec-head{display:flex;align-items:baseline;gap:9px;margin:0 0 11px 2px}
+  .sec-head h2{font-size:17px;margin:0;font-weight:800;letter-spacing:-.01em}
+  .sec-head .bar{width:4px;height:16px;border-radius:3px;background:var(--accent);display:inline-block;transform:translateY(2px)}
+  .sec-head .cnt{font-size:13px;color:var(--muted);font-weight:600}
+
+  .tiles{display:grid;grid-template-columns:1fr;gap:11px}
+  @media (min-width:700px){ .tiles{grid-template-columns:repeat(2,minmax(0,1fr))} }
+  @media (min-width:980px){ .tiles{grid-template-columns:repeat(3,minmax(0,1fr))} }
+
+  .tile{
+    display:flex;align-items:stretch;
+    background:var(--card);
+    border:1px solid var(--border);
+    border-radius:18px;
+    box-shadow:var(--shadow);
+    position:relative;
+    overflow:hidden;
+    transition:transform .12s ease, border-color .12s ease;
+  }
+  .tile::before{
+    content:"";position:absolute;left:0;top:11px;bottom:11px;width:5px;
+    border-radius:0 4px 4px 0;background:var(--brand);
+  }
+  @media (prefers-color-scheme: dark){ .tile::before{background:var(--brand-dark)} }
+  .tile:active{transform:scale(.985);border-color:var(--brand)}
+
+  .link{
+    flex:1 1 auto;min-width:0;
+    display:flex;align-items:center;gap:14px;
+    padding:15px 4px 15px 18px;
+    min-height:88px;
+    text-decoration:none;color:inherit;
+  }
+  .plate{
+    flex:0 0 auto;width:54px;height:54px;border-radius:16px;
+    display:grid;place-items:center;
+    background:var(--brand);color:var(--icon);
+    box-shadow:inset 0 -3px 0 rgba(0,0,0,.13);
+  }
+  @media (prefers-color-scheme: dark){ .plate{background:var(--brand-dark);color:var(--icon-dk)} }
+  .plate svg{width:31px;height:31px;display:block}
+  .txt{min-width:0;flex:1 1 auto}
+  .name{display:block;font-size:19px;font-weight:700;letter-spacing:-.015em;word-break:keep-all}
+  .sub{display:block;font-size:14px;color:var(--muted);margin-top:3px;line-height:1.35;font-weight:500;word-break:keep-all}
+
+  .star{
+    flex:0 0 auto;width:58px;align-self:stretch;
+    border:0;border-left:1px solid var(--border);
+    background:transparent;color:var(--muted);
+    font-family:inherit;font-size:27px;line-height:1;
+    padding:0;cursor:pointer;border-radius:0 17px 17px 0;
+    transition:color .12s ease, background .12s ease;
+  }
+  .star[aria-pressed="true"]{color:var(--accent);background:var(--pin-bg)}
+
+  .pinbox{
+    background:var(--pin-bg);
+    border:1px solid var(--pin-line);
+    border-radius:22px;
+    padding:13px;
+  }
+  .empty{
+    text-align:center;color:var(--sub);
+    font-size:14.5px;font-weight:500;line-height:1.55;
+    padding:16px 14px;margin:0;
+    word-break:keep-all;
+  }
+  .empty b{color:var(--accent);font-weight:700}
+
+  .addwrap{margin:30px 0 6px}
+  .addbtn{
+    display:flex;align-items:center;justify-content:center;gap:9px;
+    min-height:66px;
+    padding:16px 18px;
+    border:2px dashed var(--pin-line);
+    border-radius:20px;
+    background:var(--card);
+    color:var(--text);
+    font-size:17px;font-weight:700;letter-spacing:-.01em;
+    text-decoration:none;text-align:center;
+    word-break:keep-all;
+  }
+  .addbtn .plus{color:var(--accent);font-size:22px;line-height:1}
+  .foot{font-size:13px;color:var(--muted);text-align:center;line-height:1.6;margin:16px 0 0;word-break:keep-all}
+
+  a:focus-visible, button:focus-visible{outline:3px solid var(--ring);outline-offset:3px;border-radius:16px}
+  @media (prefers-reduced-motion: reduce){ .tile{transition:none} }
+  .t-chatgpt{--brand:#10a37f;--brand-dark:#1fbf9b;--icon:#ffffff;--icon-dk:#ffffff}
+.t-gemini{--brand:#3b7ff0;--brand-dark:#5f9bff;--icon:#ffffff;--icon-dk:#ffffff}
+.t-claude{--brand:#c86340;--brand-dark:#e5855f;--icon:#ffffff;--icon-dk:#ffffff}
+.t-muse{--brand:#6a4cf5;--brand-dark:#8f77ff;--icon:#ffffff;--icon-dk:#ffffff}
+.t-notebooklm{--brand:#0f9d58;--brand-dark:#2ec27e;--icon:#ffffff;--icon-dk:#ffffff}
+.t-notion-room{--brand:#3a3a35;--brand-dark:#6d6d64;--icon:#ffffff;--icon-dk:#ffffff}
+.t-notion{--brand:#6b6b62;--brand-dark:#9d9d92;--icon:#ffffff;--icon-dk:#ffffff}
+.t-slack{--brand:#4a154b;--brand-dark:#8b3d91;--icon:#ffffff;--icon-dk:#ffffff}
+.t-github{--brand:#24292f;--brand-dark:#57606a;--icon:#ffffff;--icon-dk:#ffffff}
+.t-litlly{--brand:#f0396b;--brand-dark:#ff6f95;--icon:#ffffff;--icon-dk:#ffffff}
+.t-threads{--brand:#101114;--brand-dark:#e6e8ec;--icon:#ffffff;--icon-dk:#16181c}
+.t-cafe{--brand:#03a94e;--brand-dark:#22c96b;--icon:#ffffff;--icon-dk:#ffffff}
+.t-youtube{--brand:#dd0000;--brand-dark:#ff4d4d;--icon:#ffffff;--icon-dk:#ffffff}
+  @media (display-mode: standalone){
+    body{padding-top:env(safe-area-inset-top)}
+    .foot{padding-bottom:8px}
+  }
+  .addnote{
+    margin:0;padding:15px 18px;
+    border:2px dashed var(--pin-line);border-radius:20px;
+    background:var(--card);color:var(--sub);
+    font-size:14.5px;font-weight:600;line-height:1.55;
+    text-align:center;word-break:keep-all;
+  }
+  .addnote b{color:var(--accent);font-weight:700}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <header>
+    <span class="badge"><span class="dot"></span>영준님의 AI 작업실</span>
+    <h1>AI 모음방
+      <span class="sm">방 하나만 누르면 바로 열려요. 자주 여는 방은 ☆로 위에 고정해 두세요.</span>
+    </h1>
+    <div class="rule"></div>
+  </header>
+
+  <section aria-labelledby="s-pin">
+    <div class="sec-head">
+      <span class="bar"></span>
+      <h2 id="s-pin">자주 쓰는 방</h2>
+      <span class="cnt" id="pinCount"></span>
+    </div>
+    <div class="pinbox">
+      <p class="empty" id="pinEmpty">아직 고정한 방이 없어요.<br>아래 방의 <b>☆</b>를 누르면 여기 모입니다.</p>
+      <div class="tiles" id="pinGrid">
+    <div class="tile t-chatgpt" data-id="chatgpt" data-pin="chatgpt" hidden>
+      <a class="link" target="_blank" rel="noopener noreferrer" href="https://chatgpt.com">
+        <span class="plate"><svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M6 3.6h12A3.5 3.5 0 0 1 21.5 7.1v6.4a3.5 3.5 0 0 1-3.5 3.5h-6.8l-4.4 3.3a.9.9 0 0 1-1.4-.7v-2.7a3.5 3.5 0 0 1-3.4-3.5V7.1A3.5 3.5 0 0 1 6 3.6Z" stroke="currentColor" stroke-width="2.1" stroke-linejoin="round"/><path d="M12 6.5c.5 2.5 1.4 3.4 3.8 3.9-2.4.5-3.3 1.4-3.8 3.9-.5-2.5-1.4-3.4-3.8-3.9 2.4-.5 3.3-1.4 3.8-3.9Z" fill="currentColor"/></svg></span>
+        <span class="txt"><span class="name">챗GPT</span><span class="sub">지니 · 도츠 · 글쓰기 대화</span></span>
+      </a>
+      <button class="star" type="button" data-fav="chatgpt" aria-pressed="false" aria-label="챗GPT 즐겨찾기">☆</button>
+    </div>
+    <div class="tile t-gemini" data-id="gemini" data-pin="gemini" hidden>
+      <a class="link" target="_blank" rel="noopener noreferrer" href="https://gemini.google.com">
+        <span class="plate"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 1.8c.9 5.6 2.9 7.7 8.4 8.6-5.5.9-7.5 3-8.4 8.6-.9-5.6-2.9-7.7-8.4-8.6 5.5-.9 7.5-3 8.4-8.6Z" fill="currentColor"/></svg></span>
+        <span class="txt"><span class="name">제미나이</span><span class="sub">Gemini · 깊이 있는 조사</span></span>
+      </a>
+      <button class="star" type="button" data-fav="gemini" aria-pressed="false" aria-label="제미나이 즐겨찾기">☆</button>
+    </div>
+    <div class="tile t-claude" data-id="claude" data-pin="claude" hidden>
+      <a class="link" target="_blank" rel="noopener noreferrer" href="https://claude.ai">
+        <span class="plate"><svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><line x1="16.44" y1="13.19" x2="21.47" y2="14.54" stroke="currentColor" stroke-width="2.3" stroke-linecap="round"/><line x1="15.25" y1="15.25" x2="18.93" y2="18.93" stroke="currentColor" stroke-width="2.3" stroke-linecap="round"/><line x1="13.19" y1="16.44" x2="14.54" y2="21.47" stroke="currentColor" stroke-width="2.3" stroke-linecap="round"/><line x1="10.81" y1="16.44" x2="9.46" y2="21.47" stroke="currentColor" stroke-width="2.3" stroke-linecap="round"/><line x1="8.75" y1="15.25" x2="5.07" y2="18.93" stroke="currentColor" stroke-width="2.3" stroke-linecap="round"/><line x1="7.56" y1="13.19" x2="2.53" y2="14.54" stroke="currentColor" stroke-width="2.3" stroke-linecap="round"/><line x1="7.56" y1="10.81" x2="2.53" y2="9.46" stroke="currentColor" stroke-width="2.3" stroke-linecap="round"/><line x1="8.75" y1="8.75" x2="5.07" y2="5.07" stroke="currentColor" stroke-width="2.3" stroke-linecap="round"/><line x1="10.81" y1="7.56" x2="9.46" y2="2.53" stroke="currentColor" stroke-width="2.3" stroke-linecap="round"/><line x1="13.19" y1="7.56" x2="14.54" y2="2.53" stroke="currentColor" stroke-width="2.3" stroke-linecap="round"/><line x1="15.25" y1="8.75" x2="18.93" y2="5.07" stroke="currentColor" stroke-width="2.3" stroke-linecap="round"/><line x1="16.44" y1="10.81" x2="21.47" y2="9.46" stroke="currentColor" stroke-width="2.3" stroke-linecap="round"/></svg></span>
+        <span class="txt"><span class="name">클로드</span><span class="sub">Claude · 긴 원고 다듬기</span></span>
+      </a>
+      <button class="star" type="button" data-fav="claude" aria-pressed="false" aria-label="클로드 즐겨찾기">☆</button>
+    </div>
+    <div class="tile t-muse" data-id="muse" data-pin="muse" hidden>
+      <a class="link" target="_blank" rel="noopener noreferrer" href="https://muse.ai">
+        <span class="plate"><svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><rect x="2.4" y="3.9" width="19.2" height="15" rx="3.2" stroke="currentColor" stroke-width="2.1"/><line x1="2.4" y1="8.6" x2="21.6" y2="8.6" stroke="currentColor" stroke-width="1.9"/><circle cx="5.6" cy="6.3" r=".95" fill="currentColor"/><circle cx="8.5" cy="6.3" r=".95" fill="currentColor"/><path d="M11.4 11.2l5 4.1-2.3.5-1 2.1Z" fill="currentColor"/></svg></span>
+        <span class="txt"><span class="name">뮤즈 AI</span><span class="sub">Meta Muse · 일을 대신</span></span>
+      </a>
+      <button class="star" type="button" data-fav="muse" aria-pressed="false" aria-label="뮤즈 AI 즐겨찾기">☆</button>
+    </div>
+    <div class="tile t-notebooklm" data-id="notebooklm" data-pin="notebooklm" hidden>
+      <a class="link" target="_blank" rel="noopener noreferrer" href="https://notebooklm.google.com">
+        <span class="plate"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3.1 4.9h6.4A2.5 2.5 0 0 1 12 7.4v12.3a3.4 3.4 0 0 0-3-1.7H3.1Z" fill="currentColor"/><path d="M20.9 4.9h-6.4A2.5 2.5 0 0 0 12 7.4v12.3a3.4 3.4 0 0 1 3-1.7h5.9Z" fill="currentColor"/></svg></span>
+        <span class="txt"><span class="name">노트북LM</span><span class="sub">NotebookLM · 내 자료 요약</span></span>
+      </a>
+      <button class="star" type="button" data-fav="notebooklm" aria-pressed="false" aria-label="노트북LM 즐겨찾기">☆</button>
+    </div>
+    <div class="tile t-notion-room" data-id="notion-room" data-pin="notion-room" hidden>
+      <a class="link" target="_blank" rel="noopener noreferrer" href="https://app.notion.com/p/4324f4cda29281cc9c01c91623acbc24">
+        <span class="plate"><svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M5.1 5.3A2.3 2.3 0 0 1 7.4 3h6.5l4.4 4.5v11.2A2.3 2.3 0 0 1 16 21H7.4a2.3 2.3 0 0 1-2.3-2.3Z" stroke="currentColor" stroke-width="2.1" stroke-linejoin="round"/><path d="M13.6 3.3v4.3h4.3" stroke="currentColor" stroke-width="2.1" stroke-linejoin="round"/><line x1="8.4" y1="12.2" x2="15.2" y2="12.2" stroke="currentColor" stroke-width="2" stroke-linecap="round"/><line x1="8.4" y1="16.2" x2="12.9" y2="16.2" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></span>
+        <span class="txt"><span class="name">노션 공동 작업실</span><span class="sub">피클 · 뮤즈 · 도츠</span></span>
+      </a>
+      <button class="star" type="button" data-fav="notion-room" aria-pressed="false" aria-label="노션 공동 작업실 즐겨찾기">☆</button>
+    </div>
+    <div class="tile t-notion" data-id="notion" data-pin="notion" hidden>
+      <a class="link" target="_blank" rel="noopener noreferrer" href="https://www.notion.so">
+        <span class="plate"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="8" height="8" rx="2.4" fill="currentColor"/><rect x="13" y="3" width="8" height="8" rx="2.4" fill="currentColor"/><rect x="3" y="13" width="8" height="8" rx="2.4" fill="currentColor"/><rect x="13" y="13" width="8" height="8" rx="2.4" fill="currentColor"/></svg></span>
+        <span class="txt"><span class="name">노션 전체 작업공간</span><span class="sub">모든 페이지 보기</span></span>
+      </a>
+      <button class="star" type="button" data-fav="notion" aria-pressed="false" aria-label="노션 전체 작업공간 즐겨찾기">☆</button>
+    </div>
+    <div class="tile t-slack" data-id="slack" data-pin="slack" hidden>
+      <a class="link" target="_blank" rel="noopener noreferrer" href="https://ai-62j9694.slack.com">
+        <span class="plate"><svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><g stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><line x1="9.1" y1="3.2" x2="7.6" y2="20.8"/><line x1="16.4" y1="3.2" x2="14.9" y2="20.8"/><line x1="3.4" y1="8.7" x2="20.6" y2="8.7"/><line x1="3.4" y1="15.3" x2="20.6" y2="15.3"/></g></svg></span>
+        <span class="txt"><span class="name">슬랙 · AI 사장실</span><span class="sub">팀과 나누는 대화</span></span>
+      </a>
+      <button class="star" type="button" data-fav="slack" aria-pressed="false" aria-label="슬랙 · AI 사장실 즐겨찾기">☆</button>
+    </div>
+    <div class="tile t-github" data-id="github" data-pin="github" hidden>
+      <a class="link" target="_blank" rel="noopener noreferrer" href="https://github.com/aisajangsil-lab2">
+        <span class="plate"><svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><g stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><line x1="7" y1="6.4" x2="7" y2="15"/><path d="M7 10.4c0 3.4 2.7 4.2 5.6 4.2H17"/></g><circle cx="7" cy="4.4" r="2.3" fill="currentColor"/><circle cx="7" cy="17.6" r="2.3" fill="currentColor"/><circle cx="17.2" cy="14.6" r="2.3" fill="currentColor"/></svg></span>
+        <span class="txt"><span class="name">깃허브</span><span class="sub">@aisajangsil-lab2</span></span>
+      </a>
+      <button class="star" type="button" data-fav="github" aria-pressed="false" aria-label="깃허브 즐겨찾기">☆</button>
+    </div>
+    <div class="tile t-litlly" data-id="litlly" data-pin="litlly" hidden>
+      <a class="link" target="_blank" rel="noopener noreferrer" href="https://litt.ly/youngjun_ai">
+        <span class="plate"><svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><rect x="2.6" y="5.4" width="18.8" height="13.2" rx="3.2" stroke="currentColor" stroke-width="2.1"/><line x1="6.6" y1="10.4" x2="13.4" y2="10.4" stroke="currentColor" stroke-width="2.1" stroke-linecap="round"/><line x1="6.6" y1="14.1" x2="10.8" y2="14.1" stroke="currentColor" stroke-width="2.1" stroke-linecap="round"/><circle cx="16.6" cy="13.6" r="1.7" fill="currentColor"/></svg></span>
+        <span class="txt"><span class="name">리틀리 작가 명함</span><span class="sub">litt.ly/youngjun_ai</span></span>
+      </a>
+      <button class="star" type="button" data-fav="litlly" aria-pressed="false" aria-label="리틀리 작가 명함 즐겨찾기">☆</button>
+    </div>
+    <div class="tile t-threads" data-id="threads" data-pin="threads" hidden>
+      <a class="link" target="_blank" rel="noopener noreferrer" href="https://www.threads.net/@youngjun_ai">
+        <span class="plate"><svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><circle cx="11.4" cy="12" r="3.3" stroke="currentColor" stroke-width="2.2"/><path d="M14.7 12v1.5a2.5 2.5 0 0 0 4.7 1.2V12a7.9 7.9 0 1 0-5 7.3" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></svg></span>
+        <span class="txt"><span class="name">스레드</span><span class="sub">@youngjun_ai</span></span>
+      </a>
+      <button class="star" type="button" data-fav="threads" aria-pressed="false" aria-label="스레드 즐겨찾기">☆</button>
+    </div>
+    <div class="tile t-cafe" data-id="cafe" data-pin="cafe" hidden>
+      <a class="link" target="_blank" rel="noopener noreferrer" href="https://cafe.naver.com">
+        <span class="plate"><svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M4.2 8.4h10.6v6.5a4.6 4.6 0 0 1-4.6 4.6H8.8a4.6 4.6 0 0 1-4.6-4.6Z" fill="currentColor"/><path d="M15.4 10.1h1.9a3 3 0 0 1 0 6h-1.9" stroke="currentColor" stroke-width="2.1"/><path d="M7.6 3.2c-.9 1.2.9 1.9 0 3.1" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/><path d="M11.6 3.2c-.9 1.2.9 1.9 0 3.1" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg></span>
+        <span class="txt"><span class="name">네이버 카페</span><span class="sub">50 60 AI 놀이터</span></span>
+      </a>
+      <button class="star" type="button" data-fav="cafe" aria-pressed="false" aria-label="네이버 카페 즐겨찾기">☆</button>
+    </div>
+    <div class="tile t-youtube" data-id="youtube" data-pin="youtube" hidden>
+      <a class="link" target="_blank" rel="noopener noreferrer" href="https://www.youtube.com">
+        <span class="plate"><svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><rect x="2.4" y="4.9" width="19.2" height="14.2" rx="4.2" stroke="currentColor" stroke-width="2.1"/><path d="M10.4 9.1l5.2 2.9-5.2 2.9Z" fill="currentColor"/></svg></span>
+        <span class="txt"><span class="name">유튜브</span><span class="sub">영상 올리고 보기</span></span>
+      </a>
+      <button class="star" type="button" data-fav="youtube" aria-pressed="false" aria-label="유튜브 즐겨찾기">☆</button>
+    </div>
+      </div>
+    </div>
+  </section>
+
+  <section aria-labelledby="s-ai" data-sec>
+    <div class="sec-head"><span class="bar"></span><h2 id="s-ai">자주 쓰는 AI</h2><span class="cnt">5</span></div>
+    <div class="tiles">
+    <div class="tile t-chatgpt" data-id="chatgpt" data-list="chatgpt">
+      <a class="link" target="_blank" rel="noopener noreferrer" href="https://chatgpt.com">
+        <span class="plate"><svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M6 3.6h12A3.5 3.5 0 0 1 21.5 7.1v6.4a3.5 3.5 0 0 1-3.5 3.5h-6.8l-4.4 3.3a.9.9 0 0 1-1.4-.7v-2.7a3.5 3.5 0 0 1-3.4-3.5V7.1A3.5 3.5 0 0 1 6 3.6Z" stroke="currentColor" stroke-width="2.1" stroke-linejoin="round"/><path d="M12 6.5c.5 2.5 1.4 3.4 3.8 3.9-2.4.5-3.3 1.4-3.8 3.9-.5-2.5-1.4-3.4-3.8-3.9 2.4-.5 3.3-1.4 3.8-3.9Z" fill="currentColor"/></svg></span>
+        <span class="txt"><span class="name">챗GPT</span><span class="sub">지니 · 도츠 · 글쓰기 대화</span></span>
+      </a>
+      <button class="star" type="button" data-fav="chatgpt" aria-pressed="false" aria-label="챗GPT 즐겨찾기">☆</button>
+    </div>
+    <div class="tile t-gemini" data-id="gemini" data-list="gemini">
+      <a class="link" target="_blank" rel="noopener noreferrer" href="https://gemini.google.com">
+        <span class="plate"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 1.8c.9 5.6 2.9 7.7 8.4 8.6-5.5.9-7.5 3-8.4 8.6-.9-5.6-2.9-7.7-8.4-8.6 5.5-.9 7.5-3 8.4-8.6Z" fill="currentColor"/></svg></span>
+        <span class="txt"><span class="name">제미나이</span><span class="sub">Gemini · 깊이 있는 조사</span></span>
+      </a>
+      <button class="star" type="button" data-fav="gemini" aria-pressed="false" aria-label="제미나이 즐겨찾기">☆</button>
+    </div>
+    <div class="tile t-claude" data-id="claude" data-list="claude">
+      <a class="link" target="_blank" rel="noopener noreferrer" href="https://claude.ai">
+        <span class="plate"><svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><line x1="16.44" y1="13.19" x2="21.47" y2="14.54" stroke="currentColor" stroke-width="2.3" stroke-linecap="round"/><line x1="15.25" y1="15.25" x2="18.93" y2="18.93" stroke="currentColor" stroke-width="2.3" stroke-linecap="round"/><line x1="13.19" y1="16.44" x2="14.54" y2="21.47" stroke="currentColor" stroke-width="2.3" stroke-linecap="round"/><line x1="10.81" y1="16.44" x2="9.46" y2="21.47" stroke="currentColor" stroke-width="2.3" stroke-linecap="round"/><line x1="8.75" y1="15.25" x2="5.07" y2="18.93" stroke="currentColor" stroke-width="2.3" stroke-linecap="round"/><line x1="7.56" y1="13.19" x2="2.53" y2="14.54" stroke="currentColor" stroke-width="2.3" stroke-linecap="round"/><line x1="7.56" y1="10.81" x2="2.53" y2="9.46" stroke="currentColor" stroke-width="2.3" stroke-linecap="round"/><line x1="8.75" y1="8.75" x2="5.07" y2="5.07" stroke="currentColor" stroke-width="2.3" stroke-linecap="round"/><line x1="10.81" y1="7.56" x2="9.46" y2="2.53" stroke="currentColor" stroke-width="2.3" stroke-linecap="round"/><line x1="13.19" y1="7.56" x2="14.54" y2="2.53" stroke="currentColor" stroke-width="2.3" stroke-linecap="round"/><line x1="15.25" y1="8.75" x2="18.93" y2="5.07" stroke="currentColor" stroke-width="2.3" stroke-linecap="round"/><line x1="16.44" y1="10.81" x2="21.47" y2="9.46" stroke="currentColor" stroke-width="2.3" stroke-linecap="round"/></svg></span>
+        <span class="txt"><span class="name">클로드</span><span class="sub">Claude · 긴 원고 다듬기</span></span>
+      </a>
+      <button class="star" type="button" data-fav="claude" aria-pressed="false" aria-label="클로드 즐겨찾기">☆</button>
+    </div>
+    <div class="tile t-muse" data-id="muse" data-list="muse">
+      <a class="link" target="_blank" rel="noopener noreferrer" href="https://muse.ai">
+        <span class="plate"><svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><rect x="2.4" y="3.9" width="19.2" height="15" rx="3.2" stroke="currentColor" stroke-width="2.1"/><line x1="2.4" y1="8.6" x2="21.6" y2="8.6" stroke="currentColor" stroke-width="1.9"/><circle cx="5.6" cy="6.3" r=".95" fill="currentColor"/><circle cx="8.5" cy="6.3" r=".95" fill="currentColor"/><path d="M11.4 11.2l5 4.1-2.3.5-1 2.1Z" fill="currentColor"/></svg></span>
+        <span class="txt"><span class="name">뮤즈 AI</span><span class="sub">Meta Muse · 일을 대신</span></span>
+      </a>
+      <button class="star" type="button" data-fav="muse" aria-pressed="false" aria-label="뮤즈 AI 즐겨찾기">☆</button>
+    </div>
+    <div class="tile t-notebooklm" data-id="notebooklm" data-list="notebooklm">
+      <a class="link" target="_blank" rel="noopener noreferrer" href="https://notebooklm.google.com">
+        <span class="plate"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3.1 4.9h6.4A2.5 2.5 0 0 1 12 7.4v12.3a3.4 3.4 0 0 0-3-1.7H3.1Z" fill="currentColor"/><path d="M20.9 4.9h-6.4A2.5 2.5 0 0 0 12 7.4v12.3a3.4 3.4 0 0 1 3-1.7h5.9Z" fill="currentColor"/></svg></span>
+        <span class="txt"><span class="name">노트북LM</span><span class="sub">NotebookLM · 내 자료 요약</span></span>
+      </a>
+      <button class="star" type="button" data-fav="notebooklm" aria-pressed="false" aria-label="노트북LM 즐겨찾기">☆</button>
+    </div>
+    </div>
+  </section>
+
+  <section aria-labelledby="s-space" data-sec>
+    <div class="sec-head"><span class="bar"></span><h2 id="s-space">우리 협업 공간</h2><span class="cnt">4</span></div>
+    <div class="tiles">
+    <div class="tile t-notion-room" data-id="notion-room" data-list="notion-room">
+      <a class="link" target="_blank" rel="noopener noreferrer" href="https://app.notion.com/p/4324f4cda29281cc9c01c91623acbc24">
+        <span class="plate"><svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M5.1 5.3A2.3 2.3 0 0 1 7.4 3h6.5l4.4 4.5v11.2A2.3 2.3 0 0 1 16 21H7.4a2.3 2.3 0 0 1-2.3-2.3Z" stroke="currentColor" stroke-width="2.1" stroke-linejoin="round"/><path d="M13.6 3.3v4.3h4.3" stroke="currentColor" stroke-width="2.1" stroke-linejoin="round"/><line x1="8.4" y1="12.2" x2="15.2" y2="12.2" stroke="currentColor" stroke-width="2" stroke-linecap="round"/><line x1="8.4" y1="16.2" x2="12.9" y2="16.2" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></span>
+        <span class="txt"><span class="name">노션 공동 작업실</span><span class="sub">피클 · 뮤즈 · 도츠</span></span>
+      </a>
+      <button class="star" type="button" data-fav="notion-room" aria-pressed="false" aria-label="노션 공동 작업실 즐겨찾기">☆</button>
+    </div>
+    <div class="tile t-notion" data-id="notion" data-list="notion">
+      <a class="link" target="_blank" rel="noopener noreferrer" href="https://www.notion.so">
+        <span class="plate"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="8" height="8" rx="2.4" fill="currentColor"/><rect x="13" y="3" width="8" height="8" rx="2.4" fill="currentColor"/><rect x="3" y="13" width="8" height="8" rx="2.4" fill="currentColor"/><rect x="13" y="13" width="8" height="8" rx="2.4" fill="currentColor"/></svg></span>
+        <span class="txt"><span class="name">노션 전체 작업공간</span><span class="sub">모든 페이지 보기</span></span>
+      </a>
+      <button class="star" type="button" data-fav="notion" aria-pressed="false" aria-label="노션 전체 작업공간 즐겨찾기">☆</button>
+    </div>
+    <div class="tile t-slack" data-id="slack" data-list="slack">
+      <a class="link" target="_blank" rel="noopener noreferrer" href="https://ai-62j9694.slack.com">
+        <span class="plate"><svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><g stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><line x1="9.1" y1="3.2" x2="7.6" y2="20.8"/><line x1="16.4" y1="3.2" x2="14.9" y2="20.8"/><line x1="3.4" y1="8.7" x2="20.6" y2="8.7"/><line x1="3.4" y1="15.3" x2="20.6" y2="15.3"/></g></svg></span>
+        <span class="txt"><span class="name">슬랙 · AI 사장실</span><span class="sub">팀과 나누는 대화</span></span>
+      </a>
+      <button class="star" type="button" data-fav="slack" aria-pressed="false" aria-label="슬랙 · AI 사장실 즐겨찾기">☆</button>
+    </div>
+    <div class="tile t-github" data-id="github" data-list="github">
+      <a class="link" target="_blank" rel="noopener noreferrer" href="https://github.com/aisajangsil-lab2">
+        <span class="plate"><svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><g stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><line x1="7" y1="6.4" x2="7" y2="15"/><path d="M7 10.4c0 3.4 2.7 4.2 5.6 4.2H17"/></g><circle cx="7" cy="4.4" r="2.3" fill="currentColor"/><circle cx="7" cy="17.6" r="2.3" fill="currentColor"/><circle cx="17.2" cy="14.6" r="2.3" fill="currentColor"/></svg></span>
+        <span class="txt"><span class="name">깃허브</span><span class="sub">@aisajangsil-lab2</span></span>
+      </a>
+      <button class="star" type="button" data-fav="github" aria-pressed="false" aria-label="깃허브 즐겨찾기">☆</button>
+    </div>
+    </div>
+  </section>
+
+  <section aria-labelledby="s-ch" data-sec>
+    <div class="sec-head"><span class="bar"></span><h2 id="s-ch">내 채널 · 명함</h2><span class="cnt">4</span></div>
+    <div class="tiles">
+    <div class="tile t-litlly" data-id="litlly" data-list="litlly">
+      <a class="link" target="_blank" rel="noopener noreferrer" href="https://litt.ly/youngjun_ai">
+        <span class="plate"><svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><rect x="2.6" y="5.4" width="18.8" height="13.2" rx="3.2" stroke="currentColor" stroke-width="2.1"/><line x1="6.6" y1="10.4" x2="13.4" y2="10.4" stroke="currentColor" stroke-width="2.1" stroke-linecap="round"/><line x1="6.6" y1="14.1" x2="10.8" y2="14.1" stroke="currentColor" stroke-width="2.1" stroke-linecap="round"/><circle cx="16.6" cy="13.6" r="1.7" fill="currentColor"/></svg></span>
+        <span class="txt"><span class="name">리틀리 작가 명함</span><span class="sub">litt.ly/youngjun_ai</span></span>
+      </a>
+      <button class="star" type="button" data-fav="litlly" aria-pressed="false" aria-label="리틀리 작가 명함 즐겨찾기">☆</button>
+    </div>
+    <div class="tile t-threads" data-id="threads" data-list="threads">
+      <a class="link" target="_blank" rel="noopener noreferrer" href="https://www.threads.net/@youngjun_ai">
+        <span class="plate"><svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><circle cx="11.4" cy="12" r="3.3" stroke="currentColor" stroke-width="2.2"/><path d="M14.7 12v1.5a2.5 2.5 0 0 0 4.7 1.2V12a7.9 7.9 0 1 0-5 7.3" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></svg></span>
+        <span class="txt"><span class="name">스레드</span><span class="sub">@youngjun_ai</span></span>
+      </a>
+      <button class="star" type="button" data-fav="threads" aria-pressed="false" aria-label="스레드 즐겨찾기">☆</button>
+    </div>
+    <div class="tile t-cafe" data-id="cafe" data-list="cafe">
+      <a class="link" target="_blank" rel="noopener noreferrer" href="https://cafe.naver.com">
+        <span class="plate"><svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M4.2 8.4h10.6v6.5a4.6 4.6 0 0 1-4.6 4.6H8.8a4.6 4.6 0 0 1-4.6-4.6Z" fill="currentColor"/><path d="M15.4 10.1h1.9a3 3 0 0 1 0 6h-1.9" stroke="currentColor" stroke-width="2.1"/><path d="M7.6 3.2c-.9 1.2.9 1.9 0 3.1" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/><path d="M11.6 3.2c-.9 1.2.9 1.9 0 3.1" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg></span>
+        <span class="txt"><span class="name">네이버 카페</span><span class="sub">50 60 AI 놀이터</span></span>
+      </a>
+      <button class="star" type="button" data-fav="cafe" aria-pressed="false" aria-label="네이버 카페 즐겨찾기">☆</button>
+    </div>
+    <div class="tile t-youtube" data-id="youtube" data-list="youtube">
+      <a class="link" target="_blank" rel="noopener noreferrer" href="https://www.youtube.com">
+        <span class="plate"><svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><rect x="2.4" y="4.9" width="19.2" height="14.2" rx="4.2" stroke="currentColor" stroke-width="2.1"/><path d="M10.4 9.1l5.2 2.9-5.2 2.9Z" fill="currentColor"/></svg></span>
+        <span class="txt"><span class="name">유튜브</span><span class="sub">영상 올리고 보기</span></span>
+      </a>
+      <button class="star" type="button" data-fav="youtube" aria-pressed="false" aria-label="유튜브 즐겨찾기">☆</button>
+    </div>
+    </div>
+  </section>
+
+  <div class="addwrap">
+    <p class="addnote">새 사이트를 더 넣고 싶으시면 <b>피클 앱</b>에서 말씀해 주세요.</p>
+  </div>
+  <p class="foot">총 13개의 방 · ☆로 고른 방은 저장되어 다음에 열어도 그대로 있습니다</p>
+
+</div>
+
+<script>
+(function () {
+  var stars = Array.prototype.slice.call(document.querySelectorAll('.star'));
+  var pins  = Array.prototype.slice.call(document.querySelectorAll('[data-pin]'));
+  var lists = Array.prototype.slice.call(document.querySelectorAll('[data-list]'));
+  var secs  = Array.prototype.slice.call(document.querySelectorAll('[data-sec]'));
+  var counter = document.getElementById('pinCount');
+  var emptyMsg = document.getElementById('pinEmpty');
+  var pinGrid = document.getElementById('pinGrid');
+
+  function read(id) {
+    try { return localStorage.getItem('fav_' + id) === '1'; } catch (e) { return false; }
+  }
+  function save(id, on) {
+    try { localStorage.setItem('fav_' + id, on ? '1' : '0'); } catch (e) {}
+  }
+  function apply(id, on) {
+    stars.forEach(function (b) {
+      if (b.getAttribute('data-fav') === id) {
+        b.setAttribute('aria-pressed', on ? 'true' : 'false');
+        b.textContent = on ? '★' : '☆';
+      }
+    });
+    pins.forEach(function (el) {
+      if (el.getAttribute('data-pin') === id) { el.hidden = !on; }
+    });
+    lists.forEach(function (el) {
+      if (el.getAttribute('data-list') === id) { el.hidden = on; }
+    });
+  }
+  function recount() {
+    var n = pins.filter(function (el) { return !el.hidden; }).length;
+    if (counter) { counter.textContent = n ? n + '개 고정' : ''; }
+    if (emptyMsg) { emptyMsg.hidden = n > 0; }
+    if (pinGrid) { pinGrid.hidden = n === 0; }
+    secs.forEach(function (sec) {
+      var shown = 0;
+      Array.prototype.forEach.call(sec.querySelectorAll('[data-list]'), function (el) {
+        if (!el.hidden) { shown++; }
+      });
+      var cnt = sec.querySelector('.cnt');
+      if (cnt) { cnt.textContent = shown; }
+      sec.hidden = shown === 0;
+    });
+  }
+
+  stars.forEach(function (btn) {
+    var id = btn.getAttribute('data-fav');
+    apply(id, read(id));                     // 저장된 값을 그대로 읽기만 함 (덮어쓰지 않음)
+    btn.addEventListener('click', function (ev) {
+      ev.preventDefault();
+      ev.stopPropagation();
+      var on = btn.getAttribute('aria-pressed') !== 'true';
+      apply(id, on);
+      save(id, on);
+      recount();
+    });
+  });
+  recount();
+})();
+</script>
+<script>
+if ('serviceWorker' in navigator) {
+  window.addEventListener('load', function () {
+    navigator.serviceWorker.register('./sw.js').catch(function () {});
+  });
+}
+</script>
+</body>
+</html>
