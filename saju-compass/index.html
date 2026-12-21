@@ -1,0 +1,352 @@
+<!DOCTYPE html>
+<html lang="ko" data-wide>
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <title>내 인생의 나침반</title>
+  <meta name="description" content="전통 만세력으로 사주팔자와 오늘의 운세를 풀어 보는 로컬 계산 앱 — 입력한 정보는 기기 밖으로 나가지 않습니다.">
+  <meta name="theme-color" content="#0A1120">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-title" content="인생나침반">
+  <link rel="manifest" href="manifest.json">
+  <link rel="apple-touch-icon" href="icon-192.png">
+  <link rel="icon" type="image/png" href="icon-192.png">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <header class="hero-sky">
+    <!-- 밤하늘 · 별자리 · 달 · 산수화 인라인 SVG 배경 -->
+    <svg class="hero-svg-bg" viewBox="0 0 800 220" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+      <defs>
+        <linearGradient id="skyGrad" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0%" stop-color="#060B16"/>
+          <stop offset="100%" stop-color="#111E38"/>
+        </linearGradient>
+        <linearGradient id="mtn1" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0%" stop-color="#18284A" stop-opacity="0.7"/>
+          <stop offset="100%" stop-color="#0A1120" stop-opacity="0.95"/>
+        </linearGradient>
+        <linearGradient id="mtn2" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0%" stop-color="#0F1B33" stop-opacity="0.88"/>
+          <stop offset="100%" stop-color="#09101E" stop-opacity="1"/>
+        </linearGradient>
+      </defs>
+      <rect width="800" height="220" fill="url(#skyGrad)"/>
+      <!-- 별자리 및 은은한 별빛 -->
+      <g stroke="#D9B44A" stroke-opacity="0.28" stroke-width="0.9" fill="none">
+        <polyline points="75,45 115,32 155,58 195,40 230,68"/>
+        <polyline points="560,55 605,34 650,48 690,28"/>
+      </g>
+      <g fill="#F4DC88">
+        <circle cx="75" cy="45" r="1.8" opacity="0.8"/>
+        <circle cx="115" cy="32" r="2.2" opacity="0.9"/>
+        <circle cx="155" cy="58" r="1.5" opacity="0.7"/>
+        <circle cx="195" cy="40" r="2" opacity="0.85"/>
+        <circle cx="230" cy="68" r="1.6" opacity="0.7"/>
+        <circle cx="560" cy="55" r="1.7" opacity="0.8"/>
+        <circle cx="605" cy="34" r="2.1" opacity="0.9"/>
+        <circle cx="650" cy="48" r="1.5" opacity="0.7"/>
+        <circle cx="690" cy="28" r="2.2" opacity="0.85"/>
+        <circle cx="320" cy="24" r="1.2" opacity="0.5"/>
+        <circle cx="480" cy="30" r="1.3" opacity="0.5"/>
+        <circle cx="740" cy="62" r="1.4" opacity="0.6"/>
+        <circle cx="40" cy="95" r="1.1" opacity="0.4"/>
+      </g>
+      <!-- 초승달 -->
+      <path d="M675,58 A22,22 0 1,1 650,82 A17,17 0 1,0 675,58 Z" fill="#F4DC88" opacity="0.82"/>
+      <!-- 동양 산수화 능선 -->
+      <path d="M0,185 Q120,130 250,165 T520,148 T800,175 L800,220 L0,220 Z" fill="url(#mtn1)"/>
+      <path d="M0,200 Q180,158 360,188 T700,170 L800,185 L800,220 L0,220 Z" fill="url(#mtn2)"/>
+    </svg>
+
+    <div class="hero-content">
+      <div class="compass-badge" aria-hidden="true">
+        <svg width="54" height="54" viewBox="0 0 64 64" fill="none">
+          <circle cx="32" cy="32" r="29" stroke="#D9B44A" stroke-width="1.8" stroke-dasharray="3 3"/>
+          <circle cx="32" cy="32" r="23" stroke="#F4DC88" stroke-width="1.4"/>
+          <polygon points="32,10 37,32 32,27 27,32" fill="#F4DC88"/>
+          <polygon points="32,54 37,32 32,37 27,32" fill="#8B7232"/>
+          <circle cx="32" cy="32" r="3.2" fill="#0A1120" stroke="#F4DC88" stroke-width="1.5"/>
+        </svg>
+      </div>
+      <h1 class="hero-title">내 인생의 나침반</h1>
+      <p class="hero-quote">“당신이 걸어온 길과 앞으로 걸어갈 길, 나를 이해하는 특별한 시간.”</p>
+    </div>
+  </header>
+
+  <main class="container">
+    <!-- 4대 핵심 기능 탭 -->
+    <nav class="nav-tabs" aria-label="핵심 메뉴">
+      <button type="button" class="nav-tab active" data-tab="lifetime">나의<br>평생 사주</button>
+      <button type="button" class="nav-tab" data-tab="today">오늘의<br>운세</button>
+      <button type="button" class="nav-tab" data-tab="year2027">2027년<br>신년 운세</button>
+      <button type="button" class="nav-tab" data-tab="compat">궁합<br>보기</button>
+    </nav>
+
+    <!-- 기본 입력 패널 (평생/오늘/2027 공통) -->
+    <section class="panel" id="mainInputPanel">
+      <div class="panel-title">
+        <span>나의 생년월일 입력</span>
+        <button type="button" class="btn-secondary" id="btnSampleFill" style="min-height:40px;font-size:14px;padding:6px 12px;">예시로 체험</button>
+      </div>
+
+      <form id="sajuForm" novalidate>
+        <div class="form-grid">
+          <div class="field-group">
+            <label class="field-label" for="inpName">이름 또는 별명</label>
+            <input class="input-box" id="inpName" type="text" placeholder="예: 홍길동 (입력 안 하셔도 됩니다)" maxlength="20">
+          </div>
+
+          <div class="field-group">
+            <span class="field-label">성별 (대운 계산에 필요)</span>
+            <div class="segmented" role="group" aria-label="성별">
+              <button type="button" class="seg-btn active" data-gender="M">남성</button>
+              <button type="button" class="seg-btn" data-gender="F">여성</button>
+            </div>
+          </div>
+
+          <div class="field-group">
+            <span class="field-label">양력 · 음력 선택</span>
+            <div class="segmented" role="group" aria-label="양력 음력">
+              <button type="button" class="seg-btn active" data-cal="solar">양력</button>
+              <button type="button" class="seg-btn" data-cal="lunar">음력</button>
+            </div>
+            <label class="check-row hidden" id="leapWrap">
+              <input type="checkbox" id="inpLeap">
+              <span>음력 윤달입니다</span>
+            </label>
+          </div>
+
+          <div class="field-group">
+            <label class="field-label" for="inpYear">생년월일 (1900~2050)</label>
+            <div class="row-3">
+              <input class="input-box" id="inpYear" type="number" min="1900" max="2050" placeholder="년 (예: 1975)">
+              <input class="input-box" id="inpMonth" type="number" min="1" max="12" placeholder="월">
+              <input class="input-box" id="inpDay" type="number" min="1" max="31" placeholder="일">
+            </div>
+          </div>
+
+          <div class="field-group">
+            <label class="field-label" for="inpHour">태어난 시간</label>
+            <div class="row-2" id="timeInputs">
+              <select class="input-box" id="inpHour">
+                <option value="0">00시 (자시)</option>
+                <option value="1">01시 (축시)</option>
+                <option value="2">02시 (축시)</option>
+                <option value="3">03시 (인시)</option>
+                <option value="4">04시 (인시)</option>
+                <option value="5">05시 (묘시)</option>
+                <option value="6">06시 (묘시)</option>
+                <option value="7">07시 (진시)</option>
+                <option value="8">08시 (진시)</option>
+                <option value="9" selected>09시 (사시)</option>
+                <option value="10">10시 (사시)</option>
+                <option value="11">11시 (오시)</option>
+                <option value="12">12시 (오시)</option>
+                <option value="13">13시 (미시)</option>
+                <option value="14">14시 (미시)</option>
+                <option value="15">15시 (신시)</option>
+                <option value="16">16시 (신시)</option>
+                <option value="17">17시 (유시)</option>
+                <option value="18">18시 (유시)</option>
+                <option value="19">19시 (술시)</option>
+                <option value="20">20시 (술시)</option>
+                <option value="21">21시 (해시)</option>
+                <option value="22">22시 (해시)</option>
+                <option value="23">23시 (야자시)</option>
+              </select>
+              <select class="input-box" id="inpMin">
+                <option value="0">00분</option>
+                <option value="10">10분</option>
+                <option value="20">20분</option>
+                <option value="30">30분</option>
+                <option value="40">40분</option>
+                <option value="50">50분</option>
+              </select>
+            </div>
+            <label class="check-row">
+              <input type="checkbox" id="inpTimeUnknown">
+              <span>태어난 시간을 모릅니다 (년·월·일 삼주로 분석)</span>
+            </label>
+          </div>
+
+          <div class="field-group">
+            <label class="field-label" for="inpRegion">출생 지역 (진태양시 보정)</label>
+            <select class="input-box" id="inpRegion">
+              <option value="seoul">서울 · 인천 · 경기 (-32분 보정)</option>
+              <option value="gangwon">강원도 (-26분 보정)</option>
+              <option value="chungcheong">대전 · 세종 · 충청 (-30분 보정)</option>
+              <option value="jeolla">광주 · 전라 (-33분 보정)</option>
+              <option value="daegu">대구 · 경북 (-26분 보정)</option>
+              <option value="busan">부산 · 울산 · 경남 (-24분 보정)</option>
+              <option value="jeju">제주도 (-34분 보정)</option>
+              <option value="unknown">지역 모름 (한국 표준시 -30분)</option>
+            </select>
+          </div>
+        </div>
+
+        <div id="formError" class="error-msg hidden"></div>
+        <button type="submit" class="btn-primary">사주와 운세 풀어보기</button>
+      </form>
+    </section>
+
+    <!-- 궁합 전용 입력 패널 -->
+    <section class="panel hidden" id="compatPanel">
+      <div class="panel-title">
+        <span>두 사람의 궁합 보기</span>
+      </div>
+      <form id="compatForm" novalidate>
+        <div class="field-group" style="margin-bottom:14px;">
+          <span class="field-label">두 분의 관계</span>
+          <div class="nav-tabs" style="margin-bottom:0;">
+            <button type="button" class="nav-tab active" data-rel="부부">부부</button>
+            <button type="button" class="nav-tab" data-rel="연인">연인</button>
+            <button type="button" class="nav-tab" data-rel="친구">친구</button>
+            <button type="button" class="nav-tab" data-rel="사업 파트너">사업<br>파트너</button>
+          </div>
+        </div>
+
+        <div class="form-grid">
+          <div class="reading-card">
+            <h3 style="display:flex;justify-content:space-between;align-items:center;">
+              <span>첫 번째 분</span>
+              <button type="button" class="btn-secondary" id="btnCopyMyToA" style="min-height:36px;font-size:13px;padding:4px 10px;">내 입력 불러오기</button>
+            </h3>
+            <div class="field-group" style="margin-bottom:10px;">
+              <input class="input-box" id="aName" type="text" placeholder="이름 또는 별명 (예: 나)">
+            </div>
+            <div class="row-3" style="margin-bottom:10px;">
+              <input class="input-box" id="aYear" type="number" min="1900" max="2050" placeholder="년">
+              <input class="input-box" id="aMonth" type="number" min="1" max="12" placeholder="월">
+              <input class="input-box" id="aDay" type="number" min="1" max="31" placeholder="일">
+            </div>
+            <div class="row-2">
+              <select class="input-box" id="aCal">
+                <option value="solar">양력</option>
+                <option value="lunar">음력</option>
+              </select>
+              <select class="input-box" id="aGender">
+                <option value="M">남성</option>
+                <option value="F">여성</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="reading-card">
+            <h3>두 번째 분</h3>
+            <div class="field-group" style="margin-bottom:10px;">
+              <input class="input-box" id="bName" type="text" placeholder="이름 또는 별명 (예: 상대방)">
+            </div>
+            <div class="row-3" style="margin-bottom:10px;">
+              <input class="input-box" id="bYear" type="number" min="1900" max="2050" placeholder="년">
+              <input class="input-box" id="bMonth" type="number" min="1" max="12" placeholder="월">
+              <input class="input-box" id="bDay" type="number" min="1" max="31" placeholder="일">
+            </div>
+            <div class="row-2">
+              <select class="input-box" id="bCal">
+                <option value="solar">양력</option>
+                <option value="lunar">음력</option>
+              </select>
+              <select class="input-box" id="bGender">
+                <option value="F">여성</option>
+                <option value="M">남성</option>
+              </select>
+            </div>
+          </div>
+        </div>
+        <div id="compatError" class="error-msg hidden"></div>
+        <button type="submit" class="btn-primary">두 분의 궁합 풀어보기</button>
+      </form>
+    </section>
+
+    <!-- 분석 결과 영역 -->
+    <section id="resultArea" class="hidden">
+      <!-- 만세력 원국 + 저장/공유 바 (평생/오늘/2027 탭) -->
+      <div class="panel" id="sajuResultPanel">
+        <div class="panel-title">
+          <span id="resultHeaderTitle">만세력 사주팔자</span>
+        </div>
+        <p id="resultDateSummary" style="margin:0 0 12px;color:var(--text-sub);font-size:15px;"></p>
+
+        <!-- 사주팔자 4주 -->
+        <div class="pillars-grid" id="pillarsGrid"></div>
+
+        <!-- 오행 분포 -->
+        <div id="elementsBox" style="margin-top:16px;">
+          <div class="field-label" style="margin-bottom:6px;">음양오행 균형</div>
+          <div class="elem-bars" id="elemBars"></div>
+          <p id="elemInsight" style="margin:6px 0 0;font-size:16px;color:var(--text-sub);"></p>
+        </div>
+
+        <!-- 대운 흐름 -->
+        <div style="margin-top:18px;">
+          <div class="field-label" style="margin-bottom:8px;">10년 대운 흐름 (<span id="daeunDirLabel"></span>)</div>
+          <div class="daeun-strip" id="daeunStrip"></div>
+        </div>
+
+        <!-- 저장 · 복사 · 공유 버튼 -->
+        <div class="action-bar">
+          <button type="button" class="btn-secondary" id="btnSaveImg">이미지 저장</button>
+          <button type="button" class="btn-secondary" id="btnCopyText">결과 복사</button>
+          <button type="button" class="btn-secondary" id="btnShareResult">공유하기</button>
+        </div>
+      </div>
+
+      <!-- 탭별 상세 풀이 영역 -->
+      <div class="panel" id="detailPanel">
+        <div class="panel-title">
+          <span id="detailTitle">상세 사주 풀이</span>
+        </div>
+        <div id="detailContent"></div>
+      </div>
+    </section>
+
+    <!-- 궁합 결과 영역 -->
+    <section id="compatResultArea" class="panel hidden">
+      <div class="panel-title">
+        <span id="compatResultTitle">궁합 분석 결과</span>
+      </div>
+      <div id="compatResultContent"></div>
+      <div class="action-bar" style="grid-template-columns:1fr 1fr;">
+        <button type="button" class="btn-secondary" id="btnCopyCompat">궁합 결과 복사</button>
+        <button type="button" class="btn-secondary" id="btnShareCompat">공유하기</button>
+      </div>
+    </section>
+
+    <!-- 이전 분석 결과 다시 보기 (기기 내부 localStorage 저장) -->
+    <section class="panel" id="historyPanel">
+      <div class="panel-title">
+        <span>이전 사주 기록 다시 보기</span>
+      </div>
+      <p style="margin:0 0 12px;font-size:15px;color:var(--text-sub);">
+        입력하신 정보와 결과는 회원 가입 없이 사용 중인 기기 내부에만 저장되며 외부 서버로 전송되지 않습니다.
+      </p>
+      <div id="savedList" class="saved-list"></div>
+    </section>
+
+    <!-- 명리학 참고 안내 및 개인정보 원칙 -->
+    <section class="notice-box">
+      <strong>안내 말씀</strong><br>
+      • 본 사주·운세 풀이는 전통 명리학(절기·입춘·만세력)에 기반한 참고용 콘텐츠이며, 과학적으로 검증된 미래 예측이 아닙니다.<br>
+      • 질병, 수명, 사망, 투자 성패 등은 단정하지 않으며, 태어난 시간을 모름으로 선택하신 경우 시주(時柱)는 미상으로 표시됩니다.<br>
+      • 모든 계산은 인터넷 연결 없이 내 기기 안에서만 처리되며, 개인정보를 외부로 전송하지 않습니다.
+    </section>
+  </main>
+
+  <div class="toast" id="toast"></div>
+
+  <script src="lunar_data.js"></script>
+  <script src="manseryeok.js"></script>
+  <script src="interpret.js"></script>
+  <script src="app.js"></script>
+  <script>
+    if ('serviceWorker' in navigator) {
+      window.addEventListener('load', function () {
+        navigator.serviceWorker.register('./sw.js').catch(function () {});
+      });
+    }
+  </script>
+</body>
+</html>

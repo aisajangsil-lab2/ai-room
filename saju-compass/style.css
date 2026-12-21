@@ -1,0 +1,566 @@
+/*
+ * Visual Concept Candidates (own-look.md):
+ * 1. 한지 두루마리 서첩: 밝은 미색 한지 바탕에 먹색 붓글씨와 붉은 인주 도장
+ * 2. 밤하늘 동양 천문 나침반: 짙은 남색 밤하늘 바탕에 달·별자리·산수화 실루엣과 금빛 나침반 선
+ * 3. 자개 칠기 보석함: 칠흑 같은 검은 바탕에 영롱한 청록·보라 자개 빛깔
+ *
+ * Selected: (2) 밤하늘 동양 천문 나침반 — 지시서 5번의 밤하늘·달·별자리·산수화·짙은 남색과 금색,
+ * 중장년층이 읽기 편한 큰 글씨와 높은 명도 대비에 가장 잘 맞습니다.
+ */
+
+:root {
+  --bg-night: #0A1120;
+  --bg-card: #121D34;
+  --bg-card-soft: #172542;
+  --bg-input: #0E172B;
+  --gold-main: #D9B44A;
+  --gold-bright: #F4DC88;
+  --gold-line: rgba(217, 180, 74, 0.35);
+  --text-main: #F5F0E6;
+  --text-sub: #D4CBB8;
+  --text-muted: #A9A08E;
+  --radius-lg: 18px;
+  --radius-md: 12px;
+  --font-display: 'Hahmlet', 'Pretendard', serif;
+  --font-body: 'Pretendard', -apple-system, BlinkMacSystemFont, sans-serif;
+}
+
+* {
+  box-sizing: border-box;
+  -webkit-tap-highlight-color: transparent;
+}
+
+html, body {
+  margin: 0;
+  padding: 0;
+  background-color: var(--bg-night);
+  color: var(--text-main);
+  font-family: var(--font-body);
+  font-size: 17px;
+  line-height: 1.7;
+  overflow-x: hidden;
+}
+
+body {
+  min-height: 100vh;
+  background-image:
+    radial-gradient(circle at 20% 8%, rgba(217, 180, 74, 0.08) 0%, transparent 45%),
+    radial-gradient(circle at 85% 15%, rgba(92, 130, 214, 0.12) 0%, transparent 40%),
+    linear-gradient(180deg, #09101E 0%, #0D172B 55%, #080E1A 100%);
+  padding-bottom: calc(44px + env(safe-area-inset-bottom));
+}
+
+/* 상단 밤하늘·산수화·나침반 헤더 */
+.hero-sky {
+  position: relative;
+  overflow: hidden;
+  padding: 28px 20px 26px;
+  text-align: center;
+  border-bottom: 1px solid var(--gold-line);
+  background: linear-gradient(180deg, #070D19 0%, #101C36 100%);
+}
+
+.hero-svg-bg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+  opacity: 0.92;
+}
+
+.hero-content {
+  position: relative;
+  z-index: 2;
+  max-width: 720px;
+  margin: 0 auto;
+}
+
+.compass-badge {
+  width: 58px;
+  height: 58px;
+  margin: 0 auto 10px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.hero-title {
+  margin: 0 0 8px;
+  font-family: var(--font-display);
+  font-size: 28px;
+  font-weight: 700;
+  letter-spacing: -0.02em;
+  color: var(--gold-bright);
+  text-shadow: 0 2px 12px rgba(0, 0, 0, 0.5);
+}
+
+.hero-quote {
+  margin: 0 auto;
+  max-width: 460px;
+  font-family: var(--font-display);
+  font-size: 16px;
+  line-height: 1.65;
+  color: var(--text-main);
+}
+
+/* 메인 컨테이너 */
+.container {
+  max-width: 960px;
+  margin: 0 auto;
+  padding: 18px 16px 0;
+}
+
+/* 상단 메뉴 탭 */
+.nav-tabs {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 8px;
+  margin-bottom: 16px;
+}
+
+.nav-tab {
+  min-height: 50px;
+  padding: 8px 6px;
+  border: 1px solid var(--gold-line);
+  border-radius: var(--radius-md);
+  background: var(--bg-card);
+  color: var(--text-sub);
+  font-family: var(--font-body);
+  font-size: 15px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.18s ease;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  line-height: 1.3;
+}
+
+.nav-tab:active {
+  transform: scale(0.97);
+}
+
+.nav-tab.active {
+  background: linear-gradient(135deg, #21345B 0%, #172748 100%);
+  border-color: var(--gold-bright);
+  color: var(--gold-bright);
+  box-shadow: 0 0 0 1px rgba(244, 220, 136, 0.25);
+}
+
+/* 카드 공통 */
+.panel {
+  background: var(--bg-card);
+  border: 1px solid var(--gold-line);
+  border-radius: var(--radius-lg);
+  padding: 20px 18px;
+  margin-bottom: 16px;
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.28);
+}
+
+.panel-title {
+  margin: 0 0 14px;
+  font-family: var(--font-display);
+  font-size: 21px;
+  font-weight: 700;
+  color: var(--gold-bright);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+/* 입력 폼 */
+.form-grid {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 14px;
+}
+
+.field-group {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  min-width: 0;
+}
+
+.field-label {
+  font-size: 16px;
+  font-weight: 600;
+  color: var(--gold-bright);
+}
+
+.input-box, select.input-box {
+  width: 100%;
+  min-height: 50px;
+  padding: 10px 14px;
+  border: 1px solid var(--gold-line);
+  border-radius: var(--radius-md);
+  background: var(--bg-input);
+  color: var(--text-main);
+  font-family: var(--font-body);
+  font-size: 17px;
+  outline: none;
+}
+
+.input-box:focus, select.input-box:focus {
+  border-color: var(--gold-bright);
+  box-shadow: 0 0 0 2px rgba(244, 220, 136, 0.2);
+}
+
+.row-3 {
+  display: grid;
+  grid-template-columns: 1.2fr 1fr 1fr;
+  gap: 8px;
+}
+
+.row-2 {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+}
+
+.segmented {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+}
+
+.seg-btn {
+  min-height: 48px;
+  border: 1px solid var(--gold-line);
+  border-radius: var(--radius-md);
+  background: var(--bg-input);
+  color: var(--text-sub);
+  font-family: var(--font-body);
+  font-size: 16px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.seg-btn.active {
+  background: rgba(217, 180, 74, 0.18);
+  border-color: var(--gold-bright);
+  color: var(--gold-bright);
+}
+
+.check-row {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 44px;
+  font-size: 16px;
+  color: var(--text-main);
+  cursor: pointer;
+}
+
+.check-row input[type="checkbox"] {
+  width: 22px;
+  height: 22px;
+  accent-color: var(--gold-main);
+}
+
+/* 버튼 */
+.btn-primary {
+  width: 100%;
+  min-height: 54px;
+  margin-top: 8px;
+  padding: 12px 18px;
+  border: none;
+  border-radius: var(--radius-md);
+  background: linear-gradient(135deg, #D9B44A 0%, #B88E28 100%);
+  color: #0B1221;
+  font-family: var(--font-body);
+  font-size: 18px;
+  font-weight: 800;
+  cursor: pointer;
+  box-shadow: 0 4px 16px rgba(217, 180, 74, 0.3);
+}
+
+.btn-primary:active {
+  transform: scale(0.985);
+}
+
+.btn-secondary {
+  min-height: 48px;
+  padding: 10px 14px;
+  border: 1px solid var(--gold-line);
+  border-radius: var(--radius-md);
+  background: var(--bg-card-soft);
+  color: var(--gold-bright);
+  font-family: var(--font-body);
+  font-size: 16px;
+  font-weight: 600;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  text-decoration: none;
+}
+
+.btn-secondary:active {
+  transform: scale(0.98);
+}
+
+.action-bar {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 8px;
+  margin-top: 14px;
+}
+
+/* 사주팔자 원국표 */
+.pillars-grid {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 8px;
+  margin: 14px 0;
+}
+
+.pillar-col {
+  background: var(--bg-input);
+  border: 1px solid var(--gold-line);
+  border-radius: var(--radius-md);
+  padding: 10px 6px;
+  text-align: center;
+}
+
+.pillar-label {
+  font-size: 13px;
+  color: var(--text-muted);
+  margin-bottom: 4px;
+}
+
+.pillar-tengod {
+  font-size: 13px;
+  color: var(--gold-bright);
+  min-height: 20px;
+}
+
+.char-box {
+  margin: 4px auto;
+  padding: 8px 4px;
+  border-radius: 10px;
+  background: rgba(255, 255, 255, 0.04);
+  border: 1px solid rgba(255, 255, 255, 0.08);
+}
+
+.char-hanja {
+  font-family: var(--font-display);
+  font-size: 26px;
+  font-weight: 700;
+  line-height: 1.15;
+}
+
+.char-hangul {
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--text-sub);
+}
+
+.elem-목 { color: #67D697; }
+.elem-화 { color: #FF7D6B; }
+.elem-토 { color: #F0C45A; }
+.elem-금 { color: #E2E6EE; }
+.elem-수 { color: #6FA8FF; }
+
+/* 오행 막대 차트 */
+.elem-bars {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  margin: 12px 0;
+}
+
+.elem-row {
+  display: grid;
+  grid-template-columns: 76px 1fr 44px;
+  align-items: center;
+  gap: 10px;
+  font-size: 15px;
+}
+
+.elem-track {
+  height: 14px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.08);
+  overflow: hidden;
+}
+
+.elem-fill {
+  height: 100%;
+  border-radius: 999px;
+  transition: width 0.35s ease;
+}
+
+/* 대운 가로 스크롤 */
+.daeun-strip {
+  display: flex;
+  gap: 8px;
+  overflow-x: auto;
+  padding-bottom: 6px;
+  min-width: 0;
+}
+
+.daeun-item {
+  flex: 0 0 74px;
+  background: var(--bg-input);
+  border: 1px solid var(--gold-line);
+  border-radius: 10px;
+  padding: 8px 4px;
+  text-align: center;
+}
+
+.daeun-age {
+  font-size: 13px;
+  color: var(--text-muted);
+}
+
+.daeun-hanja {
+  font-family: var(--font-display);
+  font-size: 20px;
+  font-weight: 700;
+  color: var(--gold-bright);
+  margin: 2px 0;
+}
+
+.daeun-hangul {
+  font-size: 14px;
+  color: var(--text-main);
+}
+
+/* 풀이 카드 */
+.reading-list {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 12px;
+}
+
+.reading-card {
+  background: var(--bg-card-soft);
+  border: 1px solid rgba(217, 180, 74, 0.24);
+  border-radius: var(--radius-md);
+  padding: 16px;
+}
+
+.reading-card h3 {
+  margin: 0 0 8px;
+  font-family: var(--font-display);
+  font-size: 18px;
+  color: var(--gold-bright);
+}
+
+.reading-card p {
+  margin: 0;
+  font-size: 17px;
+  color: var(--text-main);
+}
+
+/* 저장함 목록 */
+.saved-list {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.saved-item {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 12px 14px;
+  background: var(--bg-input);
+  border: 1px solid var(--gold-line);
+  border-radius: var(--radius-md);
+}
+
+.saved-info {
+  flex: 1;
+  min-width: 0;
+  cursor: pointer;
+}
+
+.saved-title {
+  font-weight: 700;
+  color: var(--gold-bright);
+  font-size: 16px;
+}
+
+.saved-meta {
+  font-size: 14px;
+  color: var(--text-sub);
+}
+
+.btn-del {
+  min-width: 44px;
+  min-height: 44px;
+  border: 1px solid rgba(255, 125, 107, 0.45);
+  border-radius: 10px;
+  background: rgba(255, 125, 107, 0.12);
+  color: #FF9A8B;
+  font-size: 14px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+/* 안내 / 면책 배너 */
+.notice-box {
+  background: rgba(217, 180, 74, 0.08);
+  border: 1px solid var(--gold-line);
+  border-radius: var(--radius-md);
+  padding: 14px 16px;
+  font-size: 15px;
+  color: var(--text-sub);
+  line-height: 1.65;
+}
+
+.toast {
+  position: fixed;
+  left: 50%;
+  bottom: calc(24px + env(safe-area-inset-bottom));
+  transform: translateX(-50%);
+  background: #F4DC88;
+  color: #0A1120;
+  padding: 12px 20px;
+  border-radius: 999px;
+  font-weight: 700;
+  font-size: 16px;
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.45);
+  z-index: 100;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.25s ease;
+}
+
+.toast.show {
+  opacity: 1;
+}
+
+.hidden {
+  display: none !important;
+}
+
+.error-msg {
+  color: #FF9A8B;
+  background: rgba(255, 125, 107, 0.12);
+  border: 1px solid rgba(255, 125, 107, 0.4);
+  padding: 12px 14px;
+  border-radius: var(--radius-md);
+  font-size: 16px;
+  margin-top: 10px;
+}
+
+/* PC / 태블릿 넓은 화면 대응 (<html data-wide>) */
+@media (min-width: 780px) {
+  .form-grid {
+    grid-template-columns: 1fr 1fr;
+  }
+  .reading-list {
+    grid-template-columns: 1fr 1fr;
+  }
+  .hero-title {
+    font-size: 34px;
+  }
+}
