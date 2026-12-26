@@ -658,7 +658,8 @@
       });
     });
     var primary = (pools[toneKey] && pools[toneKey].length) ? pools[toneKey] : (pools.neutral || []);
-    var seed = hashStr((ph.id || '') + '|' + (ph.name || '') + '|' + state.mood + '|' + idx);
+    // 같은 사진·같은 분위기·같은 순서면 늘 같은 자막이 나오도록 파일 이름·크기·색감으로 씨앗을 만든다.
+    var seed = hashStr((ph.name || '') + '|' + (ph.w || 0) + 'x' + (ph.h || 0) + '|' + toneKey + '|' + state.mood + '|' + idx);
     var i, c;
     for (i = 0; i < primary.length; i++){
       c = primary[(seed + i) % primary.length];
@@ -1670,6 +1671,8 @@
           bitmap: res.bitmap,
           url: URL.createObjectURL(file),
           name: item.name || file.name || 'photo.jpg',
+          w: res.w,
+          h: res.h,
           caption: '',
           manual: false,
           tone: res.tone
