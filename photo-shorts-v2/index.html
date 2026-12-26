@@ -1,0 +1,2283 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#FBF6EE">
+<title>원버튼 사진 → 쇼츠</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Black+Han+Sans&family=Gowun+Batang:wght@400;700&family=Jua&family=Noto+Sans+KR:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+<style>
+  *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+  [hidden]{display:none !important}
+  html,body{margin:0;padding:0}
+  html{scroll-behavior:smooth;background:#FBF6EE;min-height:100%}
+  body{
+    min-height:100vh;
+    background:
+      linear-gradient(180deg,#FFF4E2 0px,rgba(255,244,226,0) 420px) no-repeat,
+      #FBF6EE;
+    background-attachment:scroll;
+    color:#231F1A;
+    font-family:"Noto Sans KR",-apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo","Malgun Gothic",sans-serif;
+    font-size:16px;line-height:1.5;-webkit-text-size-adjust:100%;
+    padding-bottom:34px;overflow-x:hidden;
+  }
+  button, input, a, summary{font-family:inherit}
+  button:focus-visible, summary:focus-visible, a:focus-visible, input:focus-visible{
+    outline:3px solid #F2A06F;outline-offset:2px
+  }
+  .wrap{max-width:560px;margin:0 auto;padding:12px 14px 0}
+
+  /* ── 헤더 ── */
+  header.hero{text-align:center;padding:6px 0 10px}
+  header.hero h1{
+    margin:0;font-family:"Jua","Noto Sans KR",sans-serif;font-weight:400;
+    font-size:28px;line-height:1.25;letter-spacing:-0.5px;color:#2B241D
+  }
+  header.hero h1 .arrow{color:#E8622C;padding:0 2px}
+  header.hero p{margin:5px 0 0;font-size:13.5px;color:#7C7063;letter-spacing:-0.1px}
+
+  /* ── 카드 ── */
+  .card{
+    background:#FFFDF9;border:1px solid #EFE4D5;border-radius:22px;
+    padding:15px;margin-top:12px;box-shadow:0 8px 24px rgba(85,58,30,.055)
+  }
+  .pick-card{position:relative;transition:border-color .18s, box-shadow .18s, background .18s}
+  .pick-card.dragging{border-color:#E8622C;background:#FFF8F1;box-shadow:0 0 0 4px rgba(232,98,44,.13)}
+
+  /* ── 1단계: 사진 올리기 ── */
+  .btn-pick{
+    display:flex;align-items:center;justify-content:center;gap:12px;width:100%;min-height:78px;
+    border:0;border-radius:18px;padding:10px 16px;cursor:pointer;color:#fff;
+    background:linear-gradient(135deg,#F47C3E 0%,#E45A26 100%);
+    box-shadow:0 5px 0 #B8471B;
+  }
+  .btn-pick .ico{font-size:29px;line-height:1;flex:0 0 auto}
+  .btn-pick .txt{display:flex;flex-direction:column;align-items:flex-start;gap:2px;text-align:left}
+  .btn-pick strong{font-size:21px;font-weight:900;letter-spacing:-0.3px;line-height:1.2}
+  .btn-pick small{font-size:11.5px;font-weight:500;opacity:.92}
+  .btn-pick:active{transform:translateY(3px);box-shadow:0 2px 0 #B8471B}
+  .btn-demo{
+    display:block;margin:9px auto 0;padding:8px 12px;min-height:38px;
+    border:0;background:none;color:#8A5A3A;font-size:13.5px;font-weight:700;
+    text-decoration:underline;text-underline-offset:3px;cursor:pointer
+  }
+  .btn-demo:active{color:#C4501C}
+
+  .loaded-area{margin-top:12px;padding-top:12px;border-top:1px dashed #EADCC9}
+  .loaded-head{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:9px}
+  .done-pill{
+    display:inline-flex;align-items:center;gap:5px;background:#EAF5EC;color:#267342;
+    border:1px solid #D2E8D7;border-radius:999px;padding:4px 10px;font-size:12px;font-weight:800
+  }
+  .link-danger{border:0;background:none;color:#A4563C;font-size:12px;font-weight:700;
+    text-decoration:underline;text-underline-offset:2px;cursor:pointer;padding:6px 4px;min-height:34px}
+  .thumb-strip{
+    display:flex;gap:8px;overflow-x:auto;padding:2px 2px 7px;
+    -webkit-overflow-scrolling:touch;scrollbar-width:thin
+  }
+  .thumb-item{
+    flex:0 0 auto;width:80px;border-radius:13px;overflow:hidden;
+    background:#EEE5D8;border:1px solid #E4D6C5;box-shadow:0 2px 6px rgba(70,45,20,.08)
+  }
+  .thumb-pic{position:relative}
+  .thumb-img{display:block;width:80px;height:96px;object-fit:cover}
+  .thumb-num{
+    position:absolute;top:5px;left:5px;background:rgba(22,17,12,.72);color:#fff;
+    border-radius:999px;padding:1px 6px;font-size:10.5px;font-weight:900;line-height:1.5
+  }
+  .thumb-actions{display:flex;background:#F9F2E7;border-top:1px solid #EADFCF}
+  .thumb-actions button{
+    flex:1 1 0;height:29px;padding:0;border:0;background:none;color:#5D5043;
+    font-size:14px;font-weight:800;cursor:pointer;line-height:1
+  }
+  .thumb-actions button + button{border-left:1px solid #EADFCF}
+  .thumb-actions button:active{background:#EFE5D7}
+  .thumb-actions .del{color:#C04837}
+  .add-tile{
+    flex:0 0 auto;width:66px;min-height:126px;border:1.5px dashed #D9C8B3;border-radius:13px;
+    background:#FCF7F0;color:#9A6B4C;font-size:21px;font-weight:800;cursor:pointer;
+    display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px
+  }
+  .add-tile small{font-size:10.5px;font-weight:700}
+  .add-tile:active{background:#F6EDE1}
+
+  .auto-summary{
+    margin-top:10px;background:#FBF3E5;border:1px solid #F0E1CB;border-radius:16px;padding:10px 12px 11px
+  }
+  .auto-summary .cap{
+    display:flex;align-items:center;gap:6px;margin:0 0 6px;
+    font-size:11px;font-weight:800;color:#B36C34;letter-spacing:.02em
+  }
+  .auto-summary .cap::before{content:"";width:6px;height:6px;border-radius:50%;background:#EE7C3C}
+  .sum-line{display:flex;gap:8px;padding:2.5px 0;font-size:13px;line-height:1.45;align-items:flex-start}
+  .sum-line .lbl{flex:0 0 52px;color:#94775D;font-weight:700;font-size:12.5px}
+  .sum-line .val{flex:1 1 auto;min-width:0;color:#38281D;font-weight:800;word-break:keep-all;overflow-wrap:anywhere}
+  .sum-line .val .sub{display:block;margin-top:1px;font-size:11.5px;font-weight:500;color:#927C67}
+  .music-pill{
+    display:inline-flex;align-items:center;justify-content:center;width:18px;height:18px;
+    border-radius:50%;background:#F9D8A8;color:#7A4818;font-size:11px;font-weight:900;margin-right:3px
+  }
+
+  /* ── 분위기 칩 ── */
+  .mood-wrap{margin-top:12px}
+  .mood-label{display:flex;align-items:baseline;justify-content:space-between;gap:8px;margin:0 2px 7px}
+  .mood-label strong{font-size:13.5px;font-weight:900;color:#3E332A}
+  .mood-label span{font-size:11px;color:#9B8B7B}
+  .mood-chips{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px}
+  .mood-chip{
+    display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;
+    min-height:57px;padding:7px 2px 6px;border:2px solid #ECE0D0;border-radius:14px;
+    background:#FFFDF9;color:#5C4D40;cursor:pointer
+  }
+  .mood-chip .m-ico{font-size:17px;line-height:1}
+  .mood-chip .m-name{font-size:clamp(11px,3.05vw,12.5px);font-weight:800;white-space:nowrap;letter-spacing:-0.35px}
+  .mood-chip[data-mood="warm"]{--chip-accent:#D97A35;--chip-bg:#FFF4E4;--chip-shadow:rgba(217,122,53,.13)}
+  .mood-chip[data-mood="memory"]{--chip-accent:#5C66A4;--chip-bg:#F1F2FA;--chip-shadow:rgba(92,102,164,.13)}
+  .mood-chip[data-mood="travel"]{--chip-accent:#16989A;--chip-bg:#E9F8F6;--chip-shadow:rgba(22,152,154,.13)}
+  .mood-chip[data-mood="promo"]{--chip-accent:#A56B16;--chip-bg:#FBF1DE;--chip-shadow:rgba(165,107,22,.13)}
+  .mood-chip.on{
+    border-color:var(--chip-accent);background:var(--chip-bg);color:#2B231C;
+    box-shadow:0 0 0 2px var(--chip-shadow)
+  }
+  .mood-chip:active{transform:translateY(1px)}
+  .mood-desc{margin:7px 2px 0;min-height:18px;font-size:12px;color:#8A7866;line-height:1.45}
+
+  /* ── 접힌 고급 설정 ── */
+  .advanced{
+    margin-top:12px;background:#FFFDF9;border:1px solid #EFE4D5;border-radius:18px;
+    overflow:hidden;box-shadow:0 4px 14px rgba(85,58,30,.04)
+  }
+  .advanced summary{
+    list-style:none;display:flex;align-items:center;gap:7px;cursor:pointer;user-select:none;
+    padding:14px 14px;font-size:13.5px;font-weight:800;color:#54473C;letter-spacing:-0.2px
+  }
+  .advanced summary::-webkit-details-marker{display:none}
+  .advanced summary .sum-txt{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .advanced summary small{font-size:10.5px;font-weight:600;color:#A5937F;white-space:nowrap}
+  .advanced summary .chev{
+    margin-left:auto;flex:0 0 auto;width:8px;height:8px;border-right:2px solid #AC9A87;
+    border-bottom:2px solid #AC9A87;transform:rotate(45deg);transition:transform .2s;margin-right:3px
+  }
+  .advanced[open] summary .chev{transform:rotate(-135deg)}
+  .adv-body{padding:2px 14px 15px;border-top:1px solid #F2E8DA}
+  .adv-block{padding-top:14px}
+  .adv-title{display:flex;align-items:center;justify-content:space-between;gap:8px;margin:0 0 7px;font-size:12.5px;font-weight:900;color:#4B3D32}
+  .adv-title small{font-size:10.5px;font-weight:600;color:#A08D79}
+  .text-input{
+    width:100%;border:1.5px solid #E6D7C4;border-radius:12px;padding:11px 12px;
+    font-size:15px;font-weight:700;background:#fff;color:#2A211A
+  }
+  .text-input:focus, .cap-input:focus{outline:2px solid #F0A472;outline-offset:0;border-color:#F0A472}
+  .cap-edit-list{display:flex;flex-direction:column;gap:7px;margin-top:9px}
+  .cap-edit-row{display:flex;align-items:center;gap:7px}
+  .cap-edit-num{
+    flex:0 0 24px;height:24px;border-radius:50%;background:#F3E7D7;color:#836950;
+    display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:900
+  }
+  .cap-input{
+    flex:1 1 auto;min-width:0;border:1.5px solid #E6D7C4;border-radius:10px;padding:8px 10px;
+    font-size:13px;font-weight:600;color:#33281F;background:#fff
+  }
+  .cap-edit-tag{
+    flex:0 0 auto;border-radius:999px;padding:1px 6px;font-size:10px;font-weight:800;
+    background:#F4EBDD;color:#9B7C5E
+  }
+  .cap-edit-tag.manual{background:#FDE4D4;color:#B34E23}
+  .opt-group{margin-top:13px}
+  .opt-label{margin:0 0 6px;font-size:12.5px;font-weight:900;color:#4B3D32}
+  .seg{display:grid;gap:6px}
+  .seg.cols3{grid-template-columns:repeat(3,minmax(0,1fr))}
+  .seg button{
+    min-height:43px;border:1.5px solid #E6D7C4;background:#fff;border-radius:11px;
+    font-size:13px;font-weight:800;color:#5F5144;cursor:pointer;padding:4px 4px;line-height:1.25
+  }
+  .seg button small{display:block;font-size:10px;font-weight:600;color:#A39280}
+  .seg button.on{border-color:#E8622C;background:#FFF3E8;color:#B64A1D;box-shadow:0 0 0 1px #F6C7A7 inset}
+  .seg button.on small{color:#C97A4A}
+  .music-opt{
+    display:flex;align-items:center;gap:8px;margin-top:11px;padding:10px 11px;
+    border:1.5px solid #EDE0CF;border-radius:12px;background:#FDF9F3;
+    font-size:12.5px;font-weight:700;color:#5B4C3E;cursor:pointer
+  }
+  .music-opt input{width:18px;height:18px;flex:0 0 auto;accent-color:#E8622C;margin:0}
+  .music-opt small{display:block;font-size:10.5px;font-weight:500;color:#9A8978}
+  .custom-row{display:flex;gap:7px;margin-top:8px}
+  .btn-small{
+    flex:1 1 auto;min-height:44px;border:1.5px solid #E2D3BF;border-radius:11px;background:#fff;
+    color:#5E5043;font-size:12.5px;font-weight:800;cursor:pointer;padding:4px 10px
+  }
+  .btn-small.ghost{flex:0 0 auto}
+  .btn-small:active{background:#F7F0E6}
+  .custom-status{margin:6px 1px 0;font-size:11px;color:#8F7C69;line-height:1.45;overflow-wrap:anywhere}
+  .vol-row{display:flex;align-items:center;gap:9px;margin-top:9px;font-size:11.5px;font-weight:700;color:#6D5C4C}
+  .vol-row input[type=range]{flex:1 1 auto;accent-color:#E8622C;height:30px}
+  #volVal{min-width:28px;text-align:right;color:#927E6B;font-variant-numeric:tabular-nums}
+  .btn-reset{
+    width:100%;min-height:44px;margin-top:13px;border:0;border-radius:11px;background:#F4ECE1;
+    color:#775B43;font-size:12.5px;font-weight:800;cursor:pointer
+  }
+  .btn-reset:active{background:#EDE2D2}
+
+  /* ── 미리보기 ── */
+  .preview-card{
+    margin-top:12px;padding:11px 11px 9px;border-radius:22px;background:#17130F;
+    box-shadow:0 12px 30px rgba(48,33,18,.22)
+  }
+  .preview-head{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:1px 3px 9px}
+  .preview-head .ph-title{font-size:12px;font-weight:800;color:#F6E8D5;display:flex;align-items:center;gap:5px}
+  .preview-head .ph-title::before{content:"";width:6px;height:6px;border-radius:50%;background:#4AC18A}
+  .preview-head .ph-meta{font-size:11px;color:#BCAE9C;font-weight:600;white-space:nowrap}
+  .canvas-box{margin:0 auto;background:#000;border-radius:14px;overflow:hidden;position:relative;box-shadow:0 6px 20px rgba(0,0,0,.35)}
+  .canvas-box canvas{display:block;width:100%;height:100%}
+  .preview-bar{display:flex;align-items:center;gap:7px;padding:9px 2px 1px}
+  .pbtn{
+    border:0;border-radius:999px;min-height:39px;padding:0 13px;cursor:pointer;white-space:nowrap;
+    font-size:12px;font-weight:900
+  }
+  #playBtn{background:#FFC400;color:#1E170A}
+  #playBtn:active{transform:translateY(1px)}
+  #listenBtn{background:#2B251E;color:#FFE4B4;border:1px solid #4E4236}
+  #listenBtn.on{background:#E8622C;color:#fff;border-color:#E8622C}
+  #listenBtn:disabled{opacity:.42;cursor:default}
+  #timeLabel{margin-left:auto;font-size:11px;color:#BFB1A0;font-variant-numeric:tabular-nums;white-space:nowrap}
+
+  /* ── 2단계: 자동 제작 ── */
+  .action-card{margin-top:12px;padding:13px 14px 12px;text-align:center}
+  .btn-make{
+    width:100%;min-height:68px;border:0;border-radius:18px;padding:10px 14px;cursor:pointer;
+    background:linear-gradient(180deg,#FFD533 0%,#FFC400 100%);color:#20180B;
+    font-size:21px;font-weight:900;letter-spacing:-0.4px;box-shadow:0 5px 0 #C79600
+  }
+  .btn-make:active{transform:translateY(3px);box-shadow:0 2px 0 #C79600}
+  .btn-make:disabled{background:#E7DDD0;color:#9A8E80;box-shadow:0 5px 0 #D2C5B4;cursor:default}
+  .make-hint{margin:9px 0 0;font-size:11.5px;color:#998B7D;line-height:1.45}
+  .progress{margin-top:12px;padding:12px 13px;text-align:left;background:#FBF5EC;border:1px solid #F0E4D4;border-radius:14px}
+  .bar{height:12px;background:#EBE0D1;border-radius:999px;overflow:hidden}
+  .bar > div{height:100%;width:0;background:linear-gradient(90deg,#FFC24B,#E8622C);border-radius:999px;transition:width .15s linear}
+  .progress p{margin:8px 0 0;text-align:center;font-size:12.5px;font-weight:700;color:#7A5B3E}
+
+  /* ── 결과 ── */
+  .result{
+    margin-top:12px;padding:16px 14px 15px;border-radius:22px;background:#FFFDF9;
+    border:1px solid #F0E4D5;box-shadow:0 8px 24px rgba(85,58,30,.07)
+  }
+  .result h2{margin:0 0 11px;text-align:center;font-size:19px;font-weight:900;color:#B9491C;letter-spacing:-0.3px}
+  .result video{display:block;width:100%;max-height:54vh;border-radius:14px;background:#000}
+  .btn-dl{
+    display:flex;align-items:center;justify-content:center;width:100%;min-height:58px;margin-top:12px;
+    border-radius:15px;background:#2E9E5B;color:#fff;font-size:18px;font-weight:900;
+    text-decoration:none;box-shadow:0 4px 0 #1F7A44
+  }
+  .btn-dl:active{transform:translateY(2px);box-shadow:0 2px 0 #1F7A44}
+  .fileinfo{margin:9px 0 0;text-align:center;font-size:11.5px;color:#8A7C6E;line-height:1.45;overflow-wrap:anywhere}
+  .btn-again{
+    width:100%;min-height:46px;margin-top:10px;border:1.5px solid #E3D5C3;border-radius:12px;
+    background:#fff;color:#6B5847;font-size:13.5px;font-weight:800;cursor:pointer
+  }
+  .btn-again:active{background:#F7F0E7}
+
+  .footnote{margin:13px 4px 0;text-align:center;font-size:11px;color:#A89A8B;line-height:1.5}
+  footer{text-align:center;font-size:11px;color:#B3A594;padding:18px 0 6px}
+
+  .toast{
+    position:fixed;left:50%;bottom:22px;transform:translateX(-50%) translateY(18px);
+    max-width:88vw;padding:11px 17px;border-radius:12px;background:rgba(32,28,23,.95);
+    color:#fff;font-size:13.5px;font-weight:700;text-align:center;line-height:1.4;
+    opacity:0;pointer-events:none;transition:opacity .2s, transform .2s;z-index:99
+  }
+  .toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
+  body.busy #pickBtn, body.busy .btn-demo, body.busy .thumb-actions button, body.busy .add-tile,
+  body.busy .mood-chip, body.busy .seg button, body.busy .btn-small{pointer-events:none;opacity:.6}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <header class="hero">
+    <h1>📸 원버튼 사진 <span class="arrow">→</span> 쇼츠</h1>
+    <p>사진만 올리면 자막·음악·전환까지 알아서 완성돼요</p>
+  </header>
+
+  <main>
+    <!-- 1단계: 사진 + 분위기 -->
+    <section id="pickCard" class="card pick-card" aria-label="사진 올리기">
+      <input id="photoInput" type="file" accept="image/*" multiple hidden>
+      <button id="pickBtn" class="btn-pick" type="button">
+        <span class="ico" aria-hidden="true">📷</span>
+        <span class="txt">
+          <strong>사진 올리기</strong>
+          <small>여러 장 한 번에 · 끌어다 놓아도 돼요</small>
+        </span>
+      </button>
+      <button id="demoBtn" class="btn-demo" type="button">예시 사진으로 바로 해 보기</button>
+
+      <div id="loadedArea" hidden>
+        <div class="loaded-head">
+          <span id="loadedPill" class="done-pill">✓ 사진 3장 준비 완료</span>
+          <button id="clearPhotosBtn" class="link-danger" type="button">다 지우기</button>
+        </div>
+        <div id="thumbStrip" class="thumb-strip" aria-label="올린 사진 목록"></div>
+
+        <div id="autoSummary" class="auto-summary" aria-live="polite">
+          <div class="cap">자동으로 준비됐어요</div>
+          <div class="sum-line">
+            <span class="lbl">자동 제목</span>
+            <span class="val" id="summaryTitle">오늘의 온기</span>
+          </div>
+          <div class="sum-line">
+            <span class="lbl">자동 자막</span>
+            <span class="val"><span id="summaryCaps">3개 준비 완료</span><span class="sub" id="summaryCapsSub"></span></span>
+          </div>
+          <div class="sum-line">
+            <span class="lbl">자동 음악</span>
+            <span class="val" id="summaryMusic"></span>
+          </div>
+        </div>
+      </div>
+
+      <div class="mood-wrap">
+        <div class="mood-label">
+          <strong>분위기</strong>
+          <span>하나만 고르면 돼요</span>
+        </div>
+        <div class="mood-chips" id="moodChips" role="group" aria-label="영상 분위기">
+          <button class="mood-chip on" type="button" data-mood="warm" aria-pressed="true">
+            <span class="m-ico" aria-hidden="true">🌤️</span><span class="m-name">따뜻한 일상</span>
+          </button>
+          <button class="mood-chip" type="button" data-mood="memory" aria-pressed="false">
+            <span class="m-ico" aria-hidden="true">🌙</span><span class="m-name">잔잔한 추억</span>
+          </button>
+          <button class="mood-chip" type="button" data-mood="travel" aria-pressed="false">
+            <span class="m-ico" aria-hidden="true">🌊</span><span class="m-name">신나는 여행</span>
+          </button>
+          <button class="mood-chip" type="button" data-mood="promo" aria-pressed="false">
+            <span class="m-ico" aria-hidden="true">✨</span><span class="m-name">깔끔한 홍보</span>
+          </button>
+        </div>
+        <p id="moodDesc" class="mood-desc">🌤️ 따뜻한 빛 · 부드러운 일렉트릭 피아노</p>
+      </div>
+    </section>
+
+    <!-- 자동 완성 미리보기 (사진을 올리면 나타남) -->
+    <section id="previewCard" class="preview-card" aria-label="자동 완성 미리보기" hidden>
+      <div class="preview-head">
+        <span class="ph-title">자동 완성 미리보기</span>
+        <span class="ph-meta" id="previewMeta"></span>
+      </div>
+      <div id="canvasBox" class="canvas-box">
+        <canvas id="cv" width="1080" height="1920" aria-label="쇼츠 미리보기"></canvas>
+      </div>
+      <div class="preview-bar">
+        <button id="playBtn" class="pbtn" type="button">▶ 미리보기</button>
+        <button id="listenBtn" class="pbtn" type="button">🔊 미리듣기</button>
+        <span id="timeLabel">0.0 / 8.1초</span>
+      </div>
+    </section>
+
+    <!-- 접힌 고급 설정 -->
+    <details id="advanced" class="advanced">
+      <summary>
+        <span aria-hidden="true">✏️</span>
+        <span class="sum-txt">문구·음악·속도 직접 고치기</span>
+        <small>안 만져도 돼요</small>
+        <span class="chev" aria-hidden="true"></span>
+      </summary>
+      <div class="adv-body">
+        <div class="adv-block">
+          <div class="adv-title"><span>자동 제목</span><small>비워 두면 제목 없이 나와요</small></div>
+          <input id="titleInput" class="text-input" type="text" maxlength="40" placeholder="자동 제목" aria-label="영상 제목">
+        </div>
+
+        <div class="adv-block">
+          <div class="adv-title"><span>사진별 자막</span><small>고치면 '수정'으로 바뀌어요</small></div>
+          <div id="capEditor" class="cap-edit-list"></div>
+        </div>
+
+        <div class="opt-group">
+          <div class="opt-label">사진 1장당 길이</div>
+          <div class="seg cols3" id="durSeg" role="group" aria-label="사진 한 장당 길이">
+            <button type="button" data-dur="2.5">2.5초<small>짧고 경쾌</small></button>
+            <button type="button" data-dur="3" class="on">3초<small>기본</small></button>
+            <button type="button" data-dur="4">4초<small>느긋하게</small></button>
+          </div>
+        </div>
+
+        <div class="opt-group">
+          <div class="opt-label">화면 비율</div>
+          <div class="seg cols3" id="ratioSeg" role="group" aria-label="화면 비율">
+            <button type="button" data-ratio="9:16" class="on">9:16<small>쇼츠 기본</small></button>
+            <button type="button" data-ratio="1:1">1:1<small>정사각형</small></button>
+            <button type="button" data-ratio="16:9">16:9<small>가로 영상</small></button>
+          </div>
+        </div>
+
+        <div class="opt-group">
+          <div class="opt-label">음악</div>
+          <label class="music-opt" for="muteMusic">
+            <input id="muteMusic" type="checkbox">
+            <span>음악 빼기 <small>무음으로 만들고 싶을 때만 눌러요</small></span>
+          </label>
+          <input id="customMusicInput" type="file" accept="audio/*,.mp3,.wav,.m4a,.aac,.ogg" hidden>
+          <div class="custom-row">
+            <button id="pickCustomMusic" class="btn-small" type="button">🎵 내 MP3로 바꾸기</button>
+            <button id="customRemove" class="btn-small ghost" type="button" hidden>빼기</button>
+          </div>
+          <p id="customStatus" class="custom-status">지금은 분위기에 맞는 자동 음악이 들어가요.</p>
+          <div class="vol-row">
+            <span>음악 크기</span>
+            <input id="volume" type="range" min="20" max="100" value="72" aria-label="음악 크기">
+            <span id="volVal">72</span>
+          </div>
+        </div>
+
+        <button id="resetAutoBtn" class="btn-reset" type="button">↺ 자동 문구로 되돌리기</button>
+      </div>
+    </details>
+
+    <!-- 2단계: 자동 제작 버튼 -->
+    <section class="card action-card" aria-label="쇼츠 만들기">
+      <button id="makeBtn" class="btn-make" type="button">✨ 자동으로 쇼츠 만들기</button>
+      <p id="makeHint" class="make-hint">사진만 올리면 자막·음악·전환이 알아서 들어가요</p>
+      <div id="progressWrap" class="progress" hidden>
+        <div class="bar"><div id="barFill"></div></div>
+        <p id="progressText">만드는 중… 0%</p>
+      </div>
+    </section>
+
+    <section id="resultCard" class="result" aria-live="polite" hidden>
+      <h2>쇼츠 완성! 🎉</h2>
+      <video id="resultVideo" controls playsinline></video>
+      <a id="downloadBtn" class="btn-dl" download href="#">📥 영상 저장하기</a>
+      <p class="fileinfo" id="fileInfo"></p>
+      <button id="againBtn" class="btn-again" type="button">🔄 다시 만들기</button>
+      <p class="footnote">휴대폰의 <b>다운로드</b> 폴더에 저장돼요. 그대로 유튜브 쇼츠·인스타 릴스·틱톡에 올려 보세요.<br>사진과 음악은 기기 안에서만 처리되고 어디로도 올라가지 않아요.</p>
+    </section>
+  </main>
+
+  <footer>원버튼 사진 → 쇼츠 · 사진은 내 기기에서만 처리돼요</footer>
+</div>
+
+<div class="toast" id="toast" role="status"></div>
+
+<script>
+(function(){
+  "use strict";
+
+  var DEMO_SOURCES = ["data:image/jpeg;base64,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","data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAAYEBAUEBAYFBQUGBgYHCQ4JCQgICRINDQoOFRIWFhUSFBQXGiEcFxgfGRQUHScdHyIjJSUlFhwpLCgkKyEkJST/2wBDAQYGBgkICREJCREkGBQYJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCT/wAARCAIcAtADASIAAhEBAxEB/8QAHAABAQEBAQEBAQEAAAAAAAAAAAIBBgcFBAMI/8QATRABAQABAgMCCAoHBQUGBwAAABEBAnEDBGEFEgYHExchUpGSIjFBUVVWc5Oy0hQkNHSBobEjMkLB0RYmNTZDFSUzVGJyRVNjgqPC4f/EABoBAQADAQEBAAAAAAAAAAAAAAACBAUBAwb/xAA1EQEBAAECAgUKBgIDAQAAAAAAEQECAwQFEhMhU6EUMTRBUnGBkqKxIiMyM0JRYZEV0fDB/9oADAMBAAIRAxEAPwD1GlRSvq4+AXSopSC6VFKQXSopSC6VFKQXSopSC6VFKQXSopSC6VFKQXSopSC6VFKQXSopSC6VFKQXSopSC6VFKQXSopSC6VFKQXSopSC6VFKQXSopSC6VFKQXSopSC6VFKQXSopSC6VFKQXSopSC6VFKQXSopSC6VFKQXSopSC6VFKQXSopSC6VFKQXSopSC6VFKQXSopSC6VFKQXSopSC6VFKQXSopSC6VFKQXSopSC6VFKQXSopSC6VFKQTSopUoLpUUpBdKilILpUUpBdKilILpUUpBdKilILpUUpBdKilILpUUpBdKilILpUUpBdKilILpUUpBdKilILpUUpBdKilILpUUpBdKilILpUUpBdKilILpUUpBdKilILpUUpBdKilILpUUpBdKilILpUUpBdKilILpUUpBdKilILpUUpBdKilILpUUpBdKilILpUUpBdKilILpUUpBdKilILpUUpBdKilILpUUpBdKilILpUUpBdKilIJpU3cu6SSqVN3LuCqVN3LuCqVN3LuCqVN3LuCqVN3LuCqVN3LuCqVN3LuCqVN3LuCqVN3LuCqVN3LuCqVN3LuCqVN3LuCqVN3LuCqVN3LuCqVN3LuCqVN3LuCqVN3LuCqVN3LuCqVN3LuCqVN3LuCqVN3LuCqVN3LuCqVN3LuCqVN3LuCqVN3LuCqVN3LuCqVN3LuCqVN3LuCqVN3LuCqVN3LuCqVN3LuCqVN3LuCqVN3LuCqVN3LuCqVN3LuCqVN3LuCqVN3LuCqVN3LuCqVN3LuCqVN3LuCqVN3LuCqVN3LuCqVN3LuCqVN3LuCaVN2LslCKpU3YuxCKpU3YuxCKpU3YuxCKpU3YuxCKpU3YuxCKpU3YuxCKpU3YpCKpW8HhcXmdfk+BwtfF15/w6NOdWf5Ptcn4Gdsc3M6+Do5fTn5eNqmfZi5eW5u6Nv9eY9dvY3Nz9GnOXxKV23LeLzg6Znmue4mv58cPRjTj25r6vL+B/YvLzP6Jji5x8vF1Z1fy+JT18y2dPmuV/b5Rv6v1TDzPvYsvpf24fKczxfTw+X4+v0z4PD1Z9Pses8Ds/k+WxjHA5XgcPGPV0Yw/RFfVzX2dPitaeSe1r8HlOjwf7X4mc409nc16Pn0T+r+vD8Fe2uLZyHExPW1acf1y9RmCY+Z5Z5puerGHtjku169WXmX+x/bn/ks/eaf9T/Y/tz/AMl/+TT/AKvTYRz/AJTd/rH/AL4pf8Nsf3nw/wCnlmfBrtnH/wAO5j2Y/wBX5+J2T2jwcd7ichzenHxXPC1f6PW5j5iJY5ruevThDPJdv1asvG9ejXws5xxNGvRnGZnGrTnH9UW/Fl7Nq4ejXiatONWOuK/BzPYHZXM/+L2fy2rPz40Yxn24eunmuP5aXjr5Jn+OvweU0r0LmfATsrjf+Fnj8vn/ANOu49mXx+b8XvNcPF5TnOFxv/TxNOdGfb6VnRzDZ1efM96nucq4jR5sX3OVpX7ud7B7U7PxnPMclxcaMfHr0Y72n24fO71+XC5p16deLpzVHXt6tGZqxF0qbsypxCLpU3YuxCKpU3YuxCKpU3YuxCKpU3YuxCKpU3YuxCKpU3YuxCKpU3YuxCKpU3YuxCKpU3YuxCKpU3YuxCKpU3YuxCKpU3YuxCKpU3YuxCKpU3YuxCKpU3YuxCKpU3YuxCKpU3YuxCKpU3YuxCKpU3YuxCKpU3YuxCKpU3YuxCKpU3YuxCKpU3YuxCKpU3YuxCKpU3YuxCKpU3YuxCKpU3YuxCIpU0qTqqVNKCqVNKCqVNKCqVNKCqVNKCqXD9nZXY/O9s8fyXKcLOrGM/C4mfRp0b5/y+N3nYvgXyPZuMcTmMY5vmMTPe14+Dpz00/55U+I4zb2ezPbn+l3huA3d/tx2Y/txnZXg12l2t3dXB4GeHwc/wDV4vwdP8Plz/B1vZ3gDyHLzXznE181rx6e7/d0ezHpz7XU4xMQY29zDd3PNmY/w3tjlezt9ucXP+f+n8eW5Tl+T4eOHy/A4fB0/No04xh/aAo5zfO0MYxjswADoAAAAAAAAAAABMPmdo+DnZnadzx+U0d/P/U0fB1e3H+b6Ylp16tObpzEdejTrxNWLhwfafi/4/Cxq4nZ/HxxsY/6XE+Dq/hn4s/yctzXKcxyPGzwea4PE4PEx/h14ns+d7K/PzvIct2hws8HmuBo43Dz8mrFm3zNHY5nr09m5248WVxHKNvX27eZnweOUrre2/APjcvjVx+zNWrj6MenPB1f38bZ+X+rkdWNWjVnTqxnTqxmZxnEzjLa2d/b3sXRlg7/AA25s5mvDaVNK9ngqlTSgqlTSgqlTSgqlTSgqlTSgqlTSgqlTSgqlTSgqlTSgqlTSgqlTSgqlTSgqlTSgqlTSgqlTSgqlTSgqlTSgqlTSgqlTSgqlTSgqlTSgqlTSgqlTSgqlTSgqlTSgkRSuuxYilCLEUoRYilCLEUoRTpfBjwP4vbHd5rm+9wuTvoxj0auLt82Or+ngZ4Lf9p8THP87oxnlNGfgaM/9XVj/wDXH83o2NONMxjExhkcdx/Qznb2vP68tnl/LenjG7u+b1Yfy5TlOByPA08Dl+Fo4XD04mNOnEw/sDCzm9uX0OMYxiYAB0AAAAAAAAAAAAAAAAAAAAz8T4fhB4K8p23ozxJjg83jHweNpx8fTV8+H3BPRuatGrpaczKG5tadzT0deLh4z2j2dzPZXN6+V5rRnRxNPs1Y+fGflw/M9e7b7E5btzktXL8fTNeLnh8T5dGr5/8AXDyftDkOY7L5zicpzOju8Xh59M+LOPkzjpl9HwXGY38TP6sPluO4HPD6rjt05fxEUq8oRYilCLEUoRYilCLEUoRYilCLEUoRYilCLEUoRYilCLEUoRYilCLEUoRYilCLEUoRYilCLEUoRYilCLEUoRYilCLEUoRYilCLEUoRYilCLEUoRImlSgoTSkFCaUgoTSkFPp+DnY2rtztTh8rc44WPh8XVj5NOP88/E+VXpni97MxyvY36Zq0zi81q71z6mPRp/wA8/wAVPjt/qdrOcefPZhd4Dh+u3sac+bHbl03A4HD5bg6ODwtGnRw+Hpxp06cfFjGPkf0B8q+uxiAAAAAAAAAAAAAAAAAAAAAAAAAAGcVzfhp4P47W7PzzHC03m+XxnVonx69Px50/546ukMp7W5q29WNenz4ee9tad3RnRq82XhdH1vC3s3HZXbvMcLh6e7wuJOLw8fJNXyfwzXx6+w2teNejGvHrfGbu3nb150Z9ShNKnHmoTSkFCaUgoTSkFCaUgoTSkFCaUgoTSkFCaUgoTSkFCaUgoTSkFCaUgoTSkFCaUgoTSkFCaUgoTSkFCaUgoTSkFCaUgoTSkFCaUgoTSkECaVKOxQmlIRQmlIRQmlIRXp+T4/ke39mctjk+z+W5fGnu44XC06Zth4d3p6c/J6Xu/A4mOLwdGvT/AHdWnGrG2cMTnNmjHv8A/jc5LjF159z+gDCbwAAAAAAAAAAAAAAAAAAAAAAAAAAADgPGhy2NPE5DmcY9Oca+HnO0zj/Nwrv/ABpcTGOB2dw/T3s69er+Exj/ADefV9Tyy54fTf8AP3fKczxjHEap/j7KE0q/FCKE0pCKE0pCKE0pCKE0pCKE0pCKE0pCKE0pCKE0pCKE0pCKE0pCKE0pCKE0pCKE0pCKE0pCKE0pCKE0pCKE0pCKE0pCKE0pCKE0pCKE0pCKE0pCKE0pCJvQvRNKlHVXoXomlIKvQvRNKQVeheiaUgq4z8j2PwO7Qx2l4Pcnxc5uvRo8lr/92n0f6Z/i8arsfFx27jk+0NfZnG1zhc16eHfixxMfJ/HH88YZvNNjrNnpY8+O1o8r3ur3pnzZ7HpwD5d9QAAAAAAAAAAAAAAAAAAAAAAAAAAA/H2x2nweyOzuPzvGzju8LTcY9bPyY/jn0O4xnVmYc1asacXLznxkdoY5ntzRy2nN08rwsac/+7V6c/yjlL0XzfN8XneZ4vM8fV3uLxdederPXL+VfZ8Ps9VtadH9PjeI3et3NWv+1XoXomle0eKr0L0TSkFXoXomlIKvQvRNKQVeheiaUgq9C9E0pBV6F6JpSCr0L0TSkFXoXomlIKvQvRNKQVeheiaUgq9C9E0pBV6F6JpSCr0L0TSkFXoXomlIKvQvRNKQVeheiaUgq9C9E0pBV6F6JpSCr0L0TSkFXoXomlIKvQvRNKQVeheiaUgq9C9E0pBF6l6ppXY6q9S9U0pBV6l6ppSCr1L1TSkFXq3Tr1aNWNWnVnTq05uM4+PGfnRSkHr/AIF+FXD7f5PHB4+vGOf4On+00+vj4u/j/P5suleB8h2hzHZnN8Pm+U4urhcbh5unVj+mfnx0es+CnhjyvhFwscLX3OX53Tj4XBv97Hz6fnx/R8zzDl+drOdzRj8P2fScBx+N3GNvXn8X3dGFoymoAAAAAAAAAAAAAAAAAAAAAAAjjcbh8Dha+LxeJp4ejRjvatWrMxpx8+cg3ia9PD0Z16tWNOnTi5znPoxh5L4beFX/AG9zmOX5XiZ/QOBn4H/1NXrbfJj/APr9Phl4da+1fKdn9nZzo5O93XxcejPG/wBNP9XHV9Fy3l+dH5u7jt9WHz/MeOxr/K2/N61XqXqmlbMY6r1L1TSkFXqXqmlIKvUvVNKQVepeqaUgq9S9U0pBV6l6ppSCr1L1TSkFXqXqmlIKvUvVNKQVepeqaUgq9S9U0pBV6l6ppSCr1L1TSkFXqXqmlIKvUvVNKQVepeqaUgq9S9U0pBV6l6ppSCr1L1TSkFXqXqmlIKvUvVNKQVepeqaUgq9S9U0pBV6l6ppSCBImKEgKEgKEgKEgKXwuNxOBxNPF4WvVw+JozdOrTmZ05+fGX8hzOL2OvRvBrxl41dzle25pz8WOa049Gf8A34x8W+PY9A4PH4XMcLTxeDxNPE4evF069ObjVjpl/nl9TsXwl7T7A4ne5LmM40ZzdXC1/C0av4fJviMbi+Uadf4tnsz/AF6mvwvNNWj8O724/v1vdRxfYnjO7M53ucLtHRq5HjZ9Hez8LhZ/j8eP4+12HA5jhczwtPF4HE0cXh6vTjXo1Y1Yz/HDB3tjc2szcxG3tb+3u4ujNf0CjxeoAAAAAAAAAAAAAABQCvmdr+EvZfYejOrneb0aNcuOFjPe16ttOPS4Lt3xoc3zXe4PZPC/ReHn0eW4kzxM7Y+LH81rh+C3t/8ARjs/v1Ku/wAZtbP6s9v9O67d8JuzvB/g97m+N/aZxdHB0enXr2x8mOufQ8s8JPDHtDwj1Z0a8+Q5TGbp4GjPoz11Z/xZ/k+FxeNxOPxNXF43E18Tia83Vr16rnOeuUPouE5bt7H4s9upg8VzDc3vw47MKokaTPUJAUJAUJAUJAUJAUJAUJAUJAUJAUJAUJAUJAUJAUJAUJAUJAUJAUJAUJAUJAUJAUJAUJAUJAUJATepeqLkuUo6u9S9UXJckF3qXqi5Lkgu9S9UXJckF3qXqi5Lkgu9S9UXJckF3qXqi5Lkgu9X6uz+1ue7J4nlOR5vi8vqtz3NUxnfHxZfiuS5R1aMasTVipadWdObjLu+y/Gtz/LzT2jynB5rT6/Dz5PX7Piz/J1fZ/jI8H+dxjGvmNfKa8/4eY0Zxj24uP5vGbkuWdu8p4fX24xPcvbXMt/R2Zzfe/0Ry3O8tzmjv8tzHC42n5+Hrxqx/J/av858Pi6+Dq7/AAterh6vW0Zzpz7cPscp4aeEHJTyXavMasY/w8XONeP5s/c5Hrx+jVjPvXtHONOf16XulHkfK+NTtzgYxjjcLkuY+L050Z05/ln/ACfT4Pjf14x/b9j4zm/Hw+P8n8dKpq5TxOPNpvxWdPM+Hz58z4PSRwnB8bnZmrOfLdn87w8fJ3c6dV/nh+jheNbsLXe/wue4U9bhYzfZnLxzwHEY/hl7Y43Yz/PDsxyHnS8HvW5v7jP+p50vB71uc+4z/qj5FxHsZ/075Zse3j/brxxOfGz2J8nK9oZ/+zT+Z+PieN/lsY/suyePqzf8fF06cfyxlPHLuJz/AAyjnj+Hx/J6EV5fzHjd57VnP6P2Xy2jF9HlOJq1ej+EfI5rxk+EfM3GnmeDy+M//K4OMfzzXvo5PxOrz4xj4/8ATx1802Mea5ezX0V83tDwm7H7Lxeb7R5bh59XGvvavZi5eI85232p2h6Ob7Q5rj4kmviZns+J+L4vi9C5t8j7zX/pV1849jT/ALeqdpeNfs7g41aeQ5Tj81q+TVr/ALPR/r/JyPavjA7d7UxnRjmccpws/wCDl8d3P8dXxuZuS5aOzy3h9rtxpuf89rP3eP3tzszme5/TVrzr1Z1atWdWrPpznObnLL1RclyvRUXepeqLkuXY4u9S9UXJckF3qXqi5Lkgu9S9UXJckF3qXqi5Lkgu9S9UXJckF3qXqi5Lkgu9S9UXJckF3qXqi5Lkgu9S9UXJckF3qXqi5Lkgu9S9UXJckF3qXqi5Lkgu9S9UXJckF3qXqi5Lkgu9S9UXJckF3qXqi5Lkgu9S9UXJckF3qXqi5Lkgu9S9UXJckF3qXqi5Lkgu9S9UXJckF3qXqi5Lkgu9S9UXJckF3qXqi5Lkgu9S9UXJckF3qXqi5Lkgy7l3R3jvJOxd3LujvHeCLu5d0d47wRd3LujvHeCLu5d0d47wRd3LujvHeCLu5d0d47wRd3LujvHeCLu5d0d47wRd3LujvHeCKu7bujvHeCLu5d0d47wRd3LujvHeCLu7LunvHeBV3bd0d47wRd3LujvHeCLu5d0d47wRd3LujvHeCLu5d0d47wRd3LujvHeCLu5d0d47wRd3LujvHeCLu5d0d47wRd3LujvHeCLu5d0d47wRd3LujvHeCLu5d0d47wRd3LujvHeCLu5d0d47wRd3LujvHeCLu5d0d47wRd3LujvHeCLu5d0d47wRd3LujvHeCLu5d0d47wRd3LujvHeCLu5d0d47wRd3LujvHeCLu5d0d47wRd3LujvHeCLu5d0d47wRd3LujvHeCLu5d0d47wRd3LujvHeCLu5d0d47wRN2LsilSjq7sXZFKQXdi7IpSC7sXZFKQXdi7IpSC7sXZFKQXdi7IpSC7sXZFKQXdi7IpSC7sXZFKQXdi7IpSC7sXZFKQXdi7IpSC7sXZFKQXdi7IpSC7sXZFKQXdi7IpSC7sXZFKQXdi7IpSC7sXZFKQXdi7IpSC7sXZFKQXdi7IpSC7sXZFKQXdi7IpSC7sXZFKQXdi7IpSC7sXZFKQXdi7IpSC7sXZFKQXdi7IpSC7sXZFKQXdi7IpSC7sXZFKQXdi7IpSC7sXZFKQXdi7IpSC7sXZFKQXdi7IpSC7sXZFKQXdi7IpSC7sXZFKQXdi7IpSC7sXZFKQXdi7IpSCaVFKk6ulRSgulRSgulRSgulRSgulRSgulRSgulRSuC6VFK6LpUUoLpUUoLpUUoLpUUoLpUUoLpUUoLpUUoLpUUoLpUUoLpUUoLpUUoLpUUoLpUUoLpUUoLpUUoLpUUoLpUUoLpUUoLpUUoLpUUoLpUUoLpUUoLpUUoLpUUoLpUUoLpUUoLpUUoLpUUoLpUUoLpUUoLpUUoLpUUoLpUUoLpUUoLpUUoLpUUoMpUUroulRSgulRSgulRSgulRSg/rwdOnicbh6Nec6dOrVjTnOPkuX0dXZPBxjOr9I19zuaddmn03Mz8vyPk1no+bCGvRqzn8OYnpzjHnw+tp7M5fiafg87p06u/nGNOuY+Djidy+j2tz2VwNOrVpzzHEzqxjOdOMadPw/T8np+LPyPk3oz0fNhDq9fteGHelp/p+7m+T08twu/jiZ1XiZ0Y9GJnGMX5/jxY/LX8/4Nr104zjEzmoZ7c9i6VFK64ulRSgulRSgulRSgulRSgulRSgulRSgulRSgulRSgulRSgulRSgulRSgulRSgulRSgulRSgulRSgulRSgulRSgulRSgulRSgulRSgulRSgulRSgulRSgulRSgulRSgulRSgulRSgulRSgulRSgulRSgulRSgulRSgulRSgulRSgulRSgulRSgkRSpx1YilILEUpBYilILEUpBYilILEUpBYilILEUpBYilILEUpBYilILEUpBYilILEUpBYilILEUpBYilILEUpBYilILEUpBYilILEUpBYilILEUpBYilILEUpBYilILEUpBYilILEUpBYilILEUpBYilILEUpBYilILEUpBYilILEUpBYilILEUpBYilILEUpBYilILEUpAFQhUokVCFIkVCFIkVCFIkVCFIkj+vB1adHG4erXpxr0Y1Yzq05+LOL6cPqY5jsaYnL6sZny6M59PyZ+P5/TnHy4mHnr3M6fVnKWnRfW+MPqY4vZeOLjucLVjRnOnVnOvTnV3fhZuMYvxSfxZzXG7N18tqxy/Azo4uZPg59Hpx8t+T03Py3HzI9dmzo5d6H+XzBUI9kIkVCFIkVCFIkVCFIkVCFIkVCFIkVCFIkVCFIkVCFIkVCFIkVCFIkVCFIkVCFIkVCFIkVCFIkVCFIkVCFIkVCFIkVCFIkVCFIkVCFIkVCFIkVCFIkVCFIkVCFIkVCFIkVCFIkVCFIkVCFIkVCFIkVCFIkVCFIkVCFIkVCFIkVCFIkVCFIkVCFIkVCFI0aOJMGgMGgMGgMGgMGgMGgMGgMGgMGgMGgMGgMGgMGgMGgMGgMGgMGgMGgMGgMGgMGgMGgMGgMGgMGgMGgMGgMGgMGgMGgMGgMGgMGgMGgMGgMGgMGgMGgMGgMGgMGgMGgMGgMGgNGwjiUYNhAjBsIEYNhAjBsIEYNhAjBsIEYNhAjBsIEYNhAjBsIEYNhAjBsIEYNhAjBsIEYNhAjBsIEYNhAjBsIEYNhAjBsIEYNhAjBsIEYNhAjBsIEYNhAjBsIEYNhAjBsIEYNhAjBsIEYNhAjBsIEYNhAjBsIEYNhAjBsIEYNhAjBsIEYNhAjBsIEYNhAjBsIEYNhAjBsIEUNhHEowbCBGDYQIwbCBGDYQIwbCBGDYQIwbCBGDYQIwbCBGDYQIwbCBGDYQIwbCBGDYQIwbCBGDYQIwbCBGDYQIwbCBGDYQIwbCBGDYQIwbCBGOm8C/Av/a7HOZzz/wCiY5XuenyXf73evXE+JzUei+KbH6h4Q/ZaPw8RS5hu69rY1a9GZns++HvwujTr3MadXmPNNyf1n5f7rT+c803J/Wjl/utP53m+jRp7mn4On4sfI3uafV0+x5+TcT3304T63Z7vxy9H803J/Wjl/utP5zzTcn9aOX+60/necdzT6un2Hc0+rp9h5NxPffTg63Z7vxy9H803J/Wjl/utP5zzTcn9aOX+60/necdzT6un2Hc0+rp9h5NxPffTg63Z7vxy9H803J/Wjl/utP5zzTcn9aOX+60/necdzT6un2Hc0+rp9h5NxPffTg63Z7vxy9H803J/Wjl/utP5zzTcn9aOX+60/necdzT6un2Hc0+rp9h5NxPffTg63Z7vxy9H803J/Wjl/utP5zzTcn9aOX+60/necdzT6un2Hc0+rp9h5NxPffTg63Z7vxy9H803J/Wjl/utP5zzTcn9aOX+60/necdzT6un2Hc0+rp9h5NxPffTg63Z7vxy9H803J/Wjl/utP5zzTcn9aOX+60/necdzT6un2Hc0+rp9h5NxPffTg63Z7vxy9H803J/Wjl/utP5zzTcn9aOX+60/necdzT6un2Hc0+rp9h5NxPffTg63Z7vxy9H803J/Wjl/utP5zzTcn9aOX+60/necdzT6un2Hc0+rp9h5NxPffTg63Z7vxy9H803J/Wjl/utP5zzTcn9aOX+60/necdzT6un2Hc0+rp9h5NxPffTg63Z7vxy9H803J/Wjl/utP5zzTcn9aOX+60/necdzT6un2Hc0+rp9h5NxPffTg63Z7vxy9H803J/Wjl/utP5zzTcn9aOX+60/necdzT6un2Hc0+rp9h5NxPffTg63Z7vxy9H803J/Wjl/utP5zzTcn9aOX+60/necdzT6un2Hc0+rp9h5NxPffTg63Z7vxy9H803J/Wjl/utP5zzTcn9aOX+60/necdzT6un2Hc0+rp9h5NxPffTg63Z7vxy9K4Xig4HH1d3heEfC4mcenONHAxnP8tbzrmOF5DmOLwb3vJ69Wi/PM5xf5O48TmnGPCLnJjGP1TPxY/9elxfP4/X+a+24n4sucJr3cb+va3NXSmMerGPP7je06M7enXoxLX5xsI0lWMGwgRg2ECMGwgRsI0HYyEaBGQjQIyEaBGQjQIyEaBGQjQIyEaBGQjQIyEaBGQjQIyEaBGQjQIyEaBGQjQIyEaBGQjQIyEaBGQjQIyEaBGQjQIyEaBGQjQIyEaBGR6L4p/2Dwh+y0fh1vO3ovin/YfCD7LR+HWzua+javh98LXB4/Nx8fs840Y+Bp2w2Gj+5p2w1oqsZCNAjIRoEZCNAjIRoEZCNAjIRoEZCNAjIRoEZCNAjIRoEZCNAjIRoEZCNAjIRoEd34ncf7w85+6Z/HpcVz+P1/mvtuJ+LLtfE9/zDzf7pn8elxfP/t/NfbcT8WWbs+mbvu0rW5+xo9+X54Ro0lWMhGgRkI0CMhGgRsI0RSZCNAZCNAZCNAZCNAZCNAZCNAZCNAZCNAZCNAZCNAZCNAZCNAZCNAZCNAZCNAZCNAZCNAZCNAZCNAZCNAZCNAZCNAZCNAZHovio/YPCD7LR+HW87eieKn9h8IPstH4dbP5p6Nq+H3ws8J+7j4/Z5zox8DTthsNH9zTthrQVmQjQGQjQGQjQGQjQGQjQGQjQGQjQGQjQGQjQGQjQGQjQGQjQGQjQGQjQHdeJ/wD5h5v90z+PS4zn/wBu5n7bifiy7TxP/wDMHN/umfx6XF8/+3cz9txPxZZ+z6Zu+7C1r/Y0e/L88I0aCqyEaAyEaAyEaA2EVCCUTCKhAiYRUIETCKhAiYRUIETCKhAiYRUIETCKhAiYRUIETCKhAiYRUIETCKhAiYRUIETCKhAiYRUIETCKhAiYRUIETCKhAiYRUIETCKhAiYRUIETCKhAiYRUIETCKhAiY9D8VPo5Hwg+y0fh1vPo9C8VX7D2/9lo/DrZ/NPRtXw++FnhMfm4+P2edaMfA07YbG6cfA07YbGgrRMIqECJhFQgRMIqECJhFQgRMIqECJhFQgRMIqECJhFQgRMIqECJhFQgRMIqECJhFQgRMIqECJhFQgR3Pigx/vBzf7pn8elxfP4/XuZ+24n4su08UP/MHN/umfx6XG8/j9e5n7bifiyztn0zd92FnXj8nT78vzQioRoq0TCKhAiYRUIETCKhAjZgmGwjiUZMEw2ECMmCYbCBGTBMNhAjJgmGwgRkwTDYQIyYJhsIEZMEw2ECMmCYbCBGTBMNhAjJgmGwgRkwTDYQIyYJhsIEZMEw2ECMmCYbCBGTBMNhAjJgmGwgRkwTDYQIyYJhsIEZMEw2ECMmCYbCBGTBMNhAjJgmGwgRkwTDYQIyYeheKvH6j2/8AZaPw63n0eheKvH6j2/8AZaP6a2fzT0bV8PvhY4X93H/vU8704+Dp2w2YNOPgadsNjQV4yYJhsIEZMEw2ECMmCYbCBGTBMNhAjJgmGwgRkwTDYQIyYJhsIEZMEw2ECMmCYbCBGTBMNhAjJgmGwgRkwTDYQIyYJhsIEZMEw2ECO48UWP8AeDm/3XP49Ljeex+vcz9tr/Fl2fijx/vBzf7rn8elxvPY/XuZ+21/iyztn0zc92FnX+zp9+X55gmGwjRVoyYJhsIEZMEw2ECMmCYbCBGwioRxKJhFQgRMIqECJhFQgRMIqECJhFQgRMIqECJhFQgRMIqECJhFQgRMIqECJhFQgRMIqECJhFQgRMIqECJhFQgRMIqECJhFQgRMIqECJhFQgRMIqECJhFQgRMIqECJhFQgRMeg+KzH6j2/9lo/prcBHoHitx+o9vfZaP6a2fzT0bV8PvhY4XH5mP/ep55px8HTthsbpx8HTthsaCvEwioQImEVCBEwioQImEVCBEwioQImEVCBEwioQImEVCBEwioQImEVCBEwioQImEVCBEwioQImEVCBHb+KP/j/N/uufx6XG89j9e5n7bifiy7LxSf8AH+b/AHXP49Ljuex+vcz9txPxZZ2z6Xue7Cxrx+Tp9+X54RUI0VeJhFQgRMIqECJhFQgRsI0cqTIRoUZCNCjIRoUZCNCjIRoUZCNCjIRoUZCNCjIRoUZCNCjIRoUZCNCjIRoUZCNCjIRoUZCNCjIRoUZCNCjIRoUZCNCjIRoUZCNCjIRoUZHoHit/Ye3vstH9NbgHf+K79h7e+y0f01s/mfo2r4ffD34b9zDz7Tj4OnbDYaf7unbDWhXgyEaFGQjQoyEaFGQjQoyEaFGQjQoyEaFGQjQoyEaFGQjQoyEaFGQjQoyEaFGQjQo7bxS4/wC/+b/dc/j0uP57H69zP22v8WXY+KX/AI/zf7rn8elx/Pft3M/ba/xZZ+z6Xue7Cxr/AGtPvy/PCNGhVdkI0KMhGhRkI0KNhGjiUZCNAjIRoEZCNAjIRoEZCNAjIRoEZCNAjIRoEZCNAjIRoEZCNAjIRoEZCNAjIRoEZCNAjIRoEZCNAjIRoEZCNAjIRoEZCNAjIRoEZCNAjI7/AMV+P1Ht77LR/TW4F3/iv/Yu3fstH9NahzP0bV8Pvh78N+5h59px8HTthsNP93Tthq+8IyEaBGQjQIyEaBGQjQIyEaBGQjQIyEaBGQjQIyEaBGQjQIyEaBGQjQIyEaBGQjQI7XxTY/7+5v8Adc/j0uQ57H69zP22v8WXY+Kf/j3N/uufx6XH89+28z9tr/FlQ2fS9z3Ye+vH5Wn4vzwjRfeEZCNAjIRoEZCNAjYRUI4kmEVCAmEVCAmEVCAmEVCAmEVCAmEVCAmEVCAmEVCAmEVCAmEVCAmEVCAmEVCAmEVCAmEVCAmEVCAmEVCAmEVCAmEVCAmEVCAmEVCAmEVCAmEVCAmEVCAmO+8V+P1Lt37LR/TW4OPueDHhZzHgv+k/o/LcHj/pHdvlNWcTu34puqcdtat3Y1aNGO3s+712dWNOvGcvhaeDxO7p/s9fxY/w5b5Liepr93LufOx2h9G8p7+o87HaH0bynv6nl1/F91j5sO9Da9rwcN5Liepr93J5Liepr93LufOx2h9G8p7+o87HaH0bynv6jr+L7rHzYd6G17Xg4byXE9TX7uTyXE9TX7uXc+djtD6N5T39R52O0Po3lPf1HX8X3WPmwdDa9rwcN5Liepr93J5Liepr93LufOx2h9G8p7+o87HaH0bynv6jr+L7rHzYOhte14OG8lxPU1+7k8lxPU1+7l3PnY7Q+jeU9/UedjtD6N5T39R1/F91j5sHQ2va8HDeS4nqa/dyeS4nqa/dy7nzsdofRvKe/qPOx2h9G8p7+o6/i+6x82DobXteDhvJcT1Nfu5PJcT1Nfu5dz52O0Po3lPf1HnY7Q+jeU9/UdfxfdY+bB0Nr2vBw3kuJ6mv3cnkuJ6mv3cu587HaH0bynv6jzsdofRvKe/qOv4vusfNg6G17Xg4byXE9TX7uTyXE9TX7uXc+djtD6N5T39R52O0Po3lPf1HX8X3WPmwdDa9rwcN5Liepr93J5Liepr93LufOx2h9G8p7+o87HaH0bynv6jr+L7rHzYOhte14OG8lxPU1+7k8lxPU1+7l3PnY7Q+jeU9/UedjtD6N5T39R1/F91j5sHQ2va8HDeS4nqa/dyeS4nqa/dy7nzsdofRvKe/qPOx2h9G8p7+o6/i+6x82DobXteDhvJcT1Nfu5PJcT1Nfu5dz52O0Po3lPf1HnY7Q+jeU9/UdfxfdY+bB0Nr2vBw3kuJ6mv3cnkuJ6mv3cu587HaH0bynv6jzsdofRvKe/qOv4vusfNg6G17Xg4byXE9TX7uTyXE9TX7uXc+djtD6N5T39R52O0Po3lPf1HX8X3WPmwdDa9rwfz8VOjVo7d5rOrTqx+q5+PE/wAelx/PY/XuZ+21/iy7Tzsdo/RvKe/qcRxteeNxuJxc4mderOrOMfJc04XRu9dr3d3TLPXfMbmdPQxp05r+cIqEaDwTCKhATCKhATCKhABU2Js5UkipsTYokVNibFEipsTYokVNibFEipsTYokVNibFEipsTYokVNibFEipsTYokVNibFEipsTYokVNibFEipsTYokVNibFEipsTYokVNibFEipsTYokVNibFEipsTYokVNibFEipsTYokVNibFEipsTYokVNibFEipsTYokVNibFEipsTYokVNibFEipsTYokVNibFEipsTYokVNibFEipsTYokVNibFEipsTYokVNibFEipsTYokVNibFEipsTYokVNibFEipsTYokVNibFEipsTYokVNibFGjYQSYNhAYNhAYNhAYNhAYNhAYNhAYNhAYNhAYNhAYNhAYNhAYNhAYNhAYNhAYNhAYNhAYNhAYNhAYNhAYNhAYNhAYNhAYNhAYNhAYNhAYNhAYNhAYNhAYNhAYNhAYNhAYNhAYNhAYNhAYNhAYNhAYNhAYNhAYNhAYNhAYNhAYNhAYNhAYNhAaNhEUmDYQGDYQGDYQGDYQGDYQGDYQGDYQGDYQGDYQGDYQGDYQGDYQGDYQGDYQGDYQGDYQGDYQGDYQGDYQGDYQGDYQGDYQGDYQGDYQGDYQGDYQGDYQGDYQGDYQGDYQGDYQGDYQGDYQGDYQGDYQGDYQGDYQGDYQGDYQGDYQGDYQGDYQGDYQGDYQFQjZgmCpMhGzBMFGQjZgmCjIRswTBRkI2YJgoyEbMEwUZCNmCYKMhGzBMFGQjZgmCjIRswTBRkI2YJgoyEbMEwUZCNmCYKMhGzBMFGQjZgmCjIRswTBRkI2YJgoyEbMEwUZCNmCYKMhGzBMFGQjZgmCjIRswTBRkI2YJgoyEbMEwUZCNmCYKMhGzBMFGQjZgmCjIRswTBRkI2YJgoyEbMEwUZCNmCYKMhGzBMFGQjZgmCjIRswTBRkI2YJgoyEbMEwUZCNmCYKMhGzBMFGQjZgmCjIRswTBRkI2YJgoyEbMEwUZCNmCYKMhGzBMFGQjZgmCjYRo4kyEaAyEaAyEaAyEaAyEaAyEaAyEaAyEaAyEaAyEaAyEaAyEaAyEaAyEaAyEaAyEaAyEaAyEaAyEaAyEaAyEaAyEaAyEaAyEaAyEaAyEaAyEaAyEaAyEaAyEaAyEaAyEaAyEaAyEaAyEaAyEaAyEaAyEaAyEaAyEaAyEaAyEaAyEaAyEaA//2Q==","data:image/jpeg;base64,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"];
+  var DEMO_NAMES = ['노을빛 오후.jpg', '푸른 하늘.jpg', '햇살 머문 창가.jpg'];
+
+  /* ═══════════════════════════════════════════
+     기본 상수 · 상태
+     ═══════════════════════════════════════════ */
+  var RATIOS = {
+    '9:16': { w:1080, h:1920, label:'9:16 쇼츠' },
+    '1:1' : { w:1080, h:1080, label:'1:1 정사각' },
+    '16:9': { w:1920, h:1080, label:'16:9 가로' }
+  };
+  var W = 1080, H = 1920;
+  var XFADE = 0.45;
+  var MAX_PHOTOS = 30;
+
+  var MOODS = {
+    warm: {
+      label:'따뜻한 일상',
+      title:'오늘의 온기',
+      desc:'🌤️ 따뜻한 빛 · 부드러운 일렉트릭 피아노',
+      captions: {
+        warm: ['따뜻한 빛이 머무는 곳', '햇살처럼 포근한 순간', '오늘의 한 장면', '마음이 편안해지는 곳', '이 순간을 오래 남겨요', '노을빛처럼 번지는 하루', '잔잔한 온기가 스며드는 시간'],
+        cool: ['조용히 스며든 오늘', '잔잔한 여운이 남는 곳', '기억하고 싶은 순간', '천천히 머문 하루', '바람이 머문 자리', '고요히 빛나는 장면'],
+        dark: ['불빛 아래 남은 온기', '하루의 끝, 고요한 순간', '깊어지는 저녁의 마음', '조용한 밤의 기록'],
+        bright: ['눈부신 오후의 한 장면', '밝게 빛나는 오늘', '화사한 순간을 담아서', '햇살 가득한 하루'],
+        neutral: ['함께한 시간이 쌓여가요', '오늘의 한 장면', '기억하고 싶은 순간', '마음에 담아 두는 순간', '평범한 하루의 반짝임']
+      }
+    },
+    memory: {
+      label:'잔잔한 추억',
+      title:'기억 속 한 장면',
+      desc:'🌙 깊은 밤 인디고 · 잔잔한 펠트 피아노와 패드',
+      captions: {
+        warm: ['그 시절의 온기가 남아', '오래된 앨범 속 한 장면', '햇살 아래 번지던 시간', '마음 한켠에 남은 장면'],
+        cool: ['기억하고 싶은 순간', '조용히 빛나던 밤', '마음 깊이 남은 장면', '그때의 공기를 닮은 순간', '푸른 기억이 머무는 곳'],
+        dark: ['깊은 밤처럼 남은 기억', '고요히 간직한 장면', '어둠 속에 빛나던 순간', '별빛처럼 남은 하루'],
+        bright: ['눈부시게 기억되는 날', '빛으로 남은 그 순간', '함께 웃던 밝은 날', '오래도록 간직할 추억'],
+        neutral: ['오래도록 간직할 추억', '마음에 남은 한 페이지', '천천히 되짚어 보는 시간', '시간 속에 머문 온기']
+      }
+    },
+    travel: {
+      label:'신나는 여행',
+      title:'떠나는 설렘',
+      desc:'🌊 맑은 청록 · 경쾌한 어쿠스틱 플럭과 가벼운 박자',
+      captions: {
+        warm: ['노을 따라 걷는 길', '따스한 바람을 만나다', '오늘의 여행 한 칸', '햇살 머문 풍경 속으로'],
+        cool: ['바다처럼 맑은 하루', '푸른 풍경을 담아서', '바람 따라 걷다', '새로운 풍경을 만나다', '시원한 공기가 머문 곳'],
+        dark: ['밤길에 반짝인 여행', '도시의 불빛을 따라서', '여행의 밤, 설레는 순간'],
+        bright: ['설레는 순간을 담아서', '눈부신 풍경 앞에서', '가볍게 떠나요', '오늘의 여행은 시작됐다'],
+        neutral: ['이 길을 기억해요', '새로운 장면을 채우다', '다시 떠나고 싶은 날', '길 위에서 만난 순간']
+      }
+    },
+    promo: {
+      label:'깔끔한 홍보',
+      title:'한눈에 보는 오늘',
+      desc:'✨ 모던한 다크 · 깔끔한 마림바 코드',
+      captions: {
+        warm: ['따뜻함을 더한 포인트', '부담 없이 전하는 소식', '일상에 스며드는 제안'],
+        cool: ['오늘의 핵심 한 장면', '눈에 담아 둘 포인트', '한눈에 보는 오늘', '깔끔하게 전하는 소식', '지금 가장 필요한 것'],
+        dark: ['선명하게 남는 인상', '기억되는 한 가지', '단단하게 챙기는 오늘'],
+        bright: ['첫눈에 들어오는 장면', '깔끔한 오늘의 정리', '핵심만 담았어요', '시선을 끄는 한 장면'],
+        neutral: ['놓치기 아쉬운 내용', '한눈에 정리한 오늘', '바로 확인해 보세요', '필요한 것만 골라서']
+      }
+    }
+  };
+
+  var state = {
+    photos: [],          // { id, bitmap, url, name, caption, manual, tone }
+    title: MOODS.warm.title,
+    titleManual: false,
+    mood: 'warm',
+    dur: 3,
+    ratio: '9:16',
+    musicOn: true,
+    volume: 0.72,
+    customBuffer: null,
+    customName: '',
+    playing: false,
+    listening: false
+  };
+  var recording = false;
+  var loadingPhotos = false;
+
+  /* DOM */
+  var cv = document.getElementById('cv');
+  var ctx = cv.getContext('2d', { alpha: false });
+  var pickCard = document.getElementById('pickCard');
+  var photoInput = document.getElementById('photoInput');
+  var pickBtn = document.getElementById('pickBtn');
+  var demoBtn = document.getElementById('demoBtn');
+  var loadedArea = document.getElementById('loadedArea');
+  var loadedPill = document.getElementById('loadedPill');
+  var clearPhotosBtn = document.getElementById('clearPhotosBtn');
+  var thumbStrip = document.getElementById('thumbStrip');
+  var summaryTitle = document.getElementById('summaryTitle');
+  var summaryCaps = document.getElementById('summaryCaps');
+  var summaryCapsSub = document.getElementById('summaryCapsSub');
+  var summaryMusic = document.getElementById('summaryMusic');
+  var moodChips = document.getElementById('moodChips');
+  var moodDesc = document.getElementById('moodDesc');
+  var previewCard = document.getElementById('previewCard');
+  var previewMeta = document.getElementById('previewMeta');
+  var canvasBox = document.getElementById('canvasBox');
+  var playBtn = document.getElementById('playBtn');
+  var listenBtn = document.getElementById('listenBtn');
+  var timeLabel = document.getElementById('timeLabel');
+  var advanced = document.getElementById('advanced');
+  var titleInput = document.getElementById('titleInput');
+  var capEditor = document.getElementById('capEditor');
+  var durSeg = document.getElementById('durSeg');
+  var ratioSeg = document.getElementById('ratioSeg');
+  var muteMusic = document.getElementById('muteMusic');
+  var customMusicInput = document.getElementById('customMusicInput');
+  var pickCustomMusic = document.getElementById('pickCustomMusic');
+  var customRemove = document.getElementById('customRemove');
+  var customStatus = document.getElementById('customStatus');
+  var volumeEl = document.getElementById('volume');
+  var volVal = document.getElementById('volVal');
+  var resetAutoBtn = document.getElementById('resetAutoBtn');
+  var makeBtn = document.getElementById('makeBtn');
+  var makeHint = document.getElementById('makeHint');
+  var progressWrap = document.getElementById('progressWrap');
+  var barFill = document.getElementById('barFill');
+  var progressText = document.getElementById('progressText');
+  var resultCard = document.getElementById('resultCard');
+  var resultVideo = document.getElementById('resultVideo');
+  var downloadBtn = document.getElementById('downloadBtn');
+  var fileInfo = document.getElementById('fileInfo');
+  var againBtn = document.getElementById('againBtn');
+
+  function uid(){ return 'p' + Math.random().toString(36).slice(2, 9); }
+  function esc(s){
+    return String(s == null ? '' : s)
+      .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
+      .replace(/"/g, '&quot;');
+  }
+  function toast(msg){
+    var el = document.getElementById('toast');
+    el.textContent = msg;
+    el.classList.add('show');
+    clearTimeout(toast._t);
+    toast._t = setTimeout(function(){ el.classList.remove('show'); }, 2800);
+  }
+  function hashStr(s){
+    var h = 2166136261;
+    s = String(s || '');
+    for (var i = 0; i < s.length; i++){
+      h ^= s.charCodeAt(i);
+      h = Math.imul(h, 16777619);
+    }
+    return Math.abs(h);
+  }
+  function dims(){ return RATIOS[state.ratio] || RATIOS['9:16']; }
+  function fontScale(){
+    return Math.min(1.2, Math.max(0.85, W / 1080));
+  }
+
+  /* ═══════════════════════════════════════════
+     자동 캡션 엔진
+     ═══════════════════════════════════════════ */
+  function cleanHint(name){
+    var base = String(name || '').replace(/\.[^.]+$/, '');
+    try { base = decodeURIComponent(base); } catch(e){}
+    base = base.replace(/[_]+/g, ' ').replace(/\s+/g, ' ').trim();
+    if (!base) return '';
+    if (/(IMG|DSC|DCIM|PXL|MVIMG|Screenshot|Screen Shot|KakaoTalk|Kakao|Naver|Untitled|Photo|Image|test|demo)/i.test(base)) return '';
+    if (/^t\d+$/i.test(base)) return '';
+    if (/^(19|20)\d{6}/.test(base) || /^[\d\s._-]+$/.test(base)) return '';
+    base = base
+      .replace(/(19|20)\d{2}[.\-]?\d{0,2}[.\-]?\d{0,2}/g, '')
+      .replace(/\d{4,}/g, '')
+      .replace(/\(\d+\)/g, '')
+      .replace(/[\s._-]+$/g, '')
+      .replace(/\s+/g, ' ').trim();
+    if (base.length < 2 || base.length > 20) return '';
+    if (!/[가-힣]/.test(base) && !/[A-Za-z]{3,}/.test(base)) return '';
+    if (/^(image|photo|picture|untitled|test photo|demo)$/i.test(base)) return '';
+    return base;
+  }
+
+  function pickCaptionFor(ph, idx, used){
+    var pools = MOODS[state.mood].captions;
+    var toneKey = (ph.tone && ph.tone.tone) || 'neutral';
+    // 사진의 밝기·색온도에 맞는 풀을 먼저 쓰고, 다 쓴 경우에만 다른 풀로 넘어간다.
+    var order = [toneKey, 'neutral', 'warm', 'cool', 'bright', 'dark'];
+    var all = [], seen = {};
+    order.forEach(function(k){
+      (pools[k] || []).forEach(function(c){
+        if (!seen[c]){ seen[c] = 1; all.push(c); }
+      });
+    });
+    var primary = (pools[toneKey] && pools[toneKey].length) ? pools[toneKey] : (pools.neutral || []);
+    var seed = hashStr((ph.id || '') + '|' + (ph.name || '') + '|' + state.mood + '|' + idx);
+    var i, c;
+    for (i = 0; i < primary.length; i++){
+      c = primary[(seed + i) % primary.length];
+      if (!used[c]){ used[c] = true; return c; }
+    }
+    for (i = 0; i < all.length; i++){
+      c = all[(seed + i) % all.length];
+      if (!used[c]){ used[c] = true; return c; }
+    }
+    return primary[seed % primary.length] || all[0] || MOODS[state.mood].title;
+  }
+
+  function regenerateAutoCaptions(){
+    var mood = MOODS[state.mood];
+    var hints = state.photos.map(function(p){ return cleanHint(p.name); });
+    var firstHint = '', firstIndex = -1;
+    for (var i = 0; i < hints.length; i++){
+      if (hints[i]){ firstHint = hints[i]; firstIndex = i; break; }
+    }
+    if (!state.titleManual){
+      state.title = firstHint || mood.title;
+    }
+    var titleHintIndex = (!state.titleManual && firstHint) ? firstIndex : -1;
+    var used = {};
+    state.photos.forEach(function(ph){
+      if (ph.manual && ph.caption) used[ph.caption] = true;
+    });
+    state.photos.forEach(function(ph, idx){
+      if (ph.manual && ph.caption) return;
+      var h = hints[idx];
+      if (h && idx !== titleHintIndex && !used[h]){
+        ph.caption = h;
+        used[h] = true;
+      } else {
+        ph.caption = pickCaptionFor(ph, idx, used);
+      }
+    });
+    if (titleInput) titleInput.value = state.title;
+  }
+
+  /* ═══════════════════════════════════════════
+     캔버스 그리기
+     ═══════════════════════════════════════════ */
+  function setFont(size, family, weight){
+    ctx.font = (weight ? weight + ' ' : '') + size + 'px ' + family;
+  }
+  function rr(x, y, w, h, r){
+    if (ctx.roundRect){ ctx.beginPath(); ctx.roundRect(x, y, w, h, r); return; }
+    var rad = Math.min(r, w / 2, h / 2);
+    ctx.beginPath();
+    ctx.moveTo(x + rad, y);
+    ctx.arcTo(x + w, y, x + w, y + h, rad);
+    ctx.arcTo(x + w, y + h, x, y + h, rad);
+    ctx.arcTo(x, y + h, x, y, rad);
+    ctx.arcTo(x, y, x + w, y, rad);
+    ctx.closePath();
+  }
+  function wrapLines(text, maxW){
+    var words = String(text || '').replace(/\s+/g, ' ').trim().split(' ');
+    var lines = [], cur = '';
+    for (var i = 0; i < words.length; i++){
+      var w = words[i];
+      if (!w) continue;
+      var test = cur ? cur + ' ' + w : w;
+      if (ctx.measureText(test).width <= maxW || !cur){
+        if (ctx.measureText(test).width > maxW && !cur){
+          var chunk = '';
+          for (var c = 0; c < w.length; c++){
+            var t2 = chunk + w[c];
+            if (ctx.measureText(t2).width > maxW && chunk){ lines.push(chunk); chunk = w[c]; }
+            else chunk = t2;
+          }
+          cur = chunk;
+        } else cur = test;
+      } else {
+        lines.push(cur); cur = w;
+      }
+    }
+    if (cur) lines.push(cur);
+    return lines.length ? lines : [''];
+  }
+  function fitLines(text, maxW, maxLines, sizes, family, weight){
+    for (var i = 0; i < sizes.length; i++){
+      setFont(sizes[i], family, weight);
+      var ls = wrapLines(text, maxW);
+      if (ls.length <= maxLines) return { lines:ls, size:sizes[i] };
+    }
+    setFont(sizes[sizes.length - 1], family, weight);
+    return { lines:wrapLines(text, maxW).slice(0, maxLines), size:sizes[sizes.length - 1] };
+  }
+  function drawTextLines(lines, size, cx, cy, o){
+    var lh = size * (o.lh || 1.22);
+    var totalH = lh * lines.length;
+    ctx.save();
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'middle';
+    setFont(size, o.family, o.weight);
+
+    if (o.box){
+      var maxW = 0;
+      for (var i = 0; i < lines.length; i++) maxW = Math.max(maxW, ctx.measureText(lines[i]).width);
+      var padX = size * (o.padX || 0.5);
+      var padY = size * (o.padY || 0.36);
+      var bx = cx - maxW / 2 - padX, by = cy - totalH / 2 - padY;
+      var bw = maxW + padX * 2, bh = totalH + padY * 2;
+      ctx.shadowColor = 'rgba(0,0,0,0.28)';
+      ctx.shadowBlur = 22; ctx.shadowOffsetY = 7;
+      rr(bx, by, bw, bh, o.radius || 28);
+      ctx.fillStyle = o.box; ctx.fill();
+      ctx.shadowColor = 'transparent'; ctx.shadowBlur = 0; ctx.shadowOffsetY = 0;
+      if (o.boxStroke){
+        ctx.lineWidth = o.boxLineWidth || 4;
+        ctx.strokeStyle = o.boxStroke; ctx.stroke();
+      }
+    }
+
+    for (var j = 0; j < lines.length; j++){
+      var y = cy - totalH / 2 + lh * j + lh / 2;
+      if (o.stroke){
+        ctx.lineJoin = 'round'; ctx.miterLimit = 2;
+        ctx.strokeStyle = o.stroke;
+        ctx.lineWidth = size * (o.strokeW || 0.12);
+        ctx.shadowColor = 'rgba(0,0,0,0.32)';
+        ctx.shadowBlur = 16; ctx.shadowOffsetY = 4;
+        ctx.strokeText(lines[j], cx, y);
+        ctx.shadowColor = 'transparent'; ctx.shadowBlur = 0; ctx.shadowOffsetY = 0;
+      }
+      ctx.fillStyle = o.color;
+      ctx.fillText(lines[j], cx, y);
+    }
+    ctx.restore();
+  }
+
+  function titleOpts(){
+    var S = fontScale();
+    var sz = function(arr){ return arr.map(function(v){ return Math.round(v * S); }); };
+    var maxW = W - Math.round(190 * S);
+    if (state.mood === 'memory'){
+      return { family:'"Gowun Batang","Noto Sans KR",serif', weight:'700', color:'#FBF5E7',
+        stroke:'rgba(8,11,34,0.62)', strokeW:0.075, lh:1.24,
+        sizes:sz([74,64,56,50,44,40,36]), maxW:maxW };
+    }
+    if (state.mood === 'travel'){
+      return { family:'"Jua","Noto Sans KR",sans-serif', weight:'400', color:'#FFFFFF',
+        stroke:'#07575F', strokeW:0.14, lh:1.2,
+        sizes:sz([80,70,60,52,46,40,36]), maxW:maxW };
+    }
+    if (state.mood === 'promo'){
+      return { family:'"Black Han Sans","Noto Sans KR",sans-serif', weight:'400', color:'#FFC24B',
+        stroke:'#101012', strokeW:0.17, lh:1.2,
+        sizes:sz([80,70,60,52,46,40,36]), maxW:maxW };
+    }
+    // warm
+    return { family:'"Jua","Noto Sans KR",sans-serif', weight:'400', color:'#FFF8EA',
+      stroke:'#5B3218', strokeW:0.105, lh:1.2,
+      sizes:sz([80,70,60,52,46,40,36]), maxW:maxW };
+  }
+
+  function captionOpts(){
+    var S = fontScale();
+    var sz = function(arr){ return arr.map(function(v){ return Math.round(v * S); }); };
+    var maxW = W - Math.round(230 * S);
+    if (state.mood === 'memory'){
+      return { family:'"Gowun Batang","Noto Sans KR",serif', weight:'700', color:'#FAF3E2',
+        box:'rgba(13,18,48,0.64)', boxStroke:'rgba(255,244,218,0.34)', boxLineWidth:3,
+        radius:26, lh:1.28, sizes:sz([52,46,40,36,32,30]), maxW:maxW, padX:0.56, padY:0.42 };
+    }
+    if (state.mood === 'travel'){
+      return { family:'"Noto Sans KR",sans-serif', weight:'900', color:'#073F46',
+        box:'rgba(255,255,255,0.95)', boxStroke:'rgba(8,63,70,0.16)',
+        radius:28, lh:1.24, sizes:sz([56,50,44,38,34,30]), maxW:maxW };
+    }
+    if (state.mood === 'promo'){
+      return { family:'"Noto Sans KR",sans-serif', weight:'800', color:'#FFFFFF',
+        box:'rgba(13,13,15,0.86)', boxStroke:'rgba(255,194,75,0.78)', boxLineWidth:4,
+        radius:20, lh:1.25, sizes:sz([56,50,44,38,34,30]), maxW:maxW, padX:0.56, padY:0.4 };
+    }
+    // warm
+    return { family:'"Noto Sans KR",sans-serif', weight:'800', color:'#3A2415',
+      box:'rgba(255,247,234,0.95)', boxStroke:'rgba(255,255,255,0.65)',
+      radius:34, lh:1.24, sizes:sz([56,50,44,38,34,30]), maxW:maxW, padX:0.56, padY:0.4 };
+  }
+
+  function drawTitleAccent(topY){
+    var mood = state.mood, S = fontScale();
+    ctx.save();
+    if (mood === 'promo'){
+      ctx.fillStyle = '#FFC24B';
+      rr(W / 2 - 36 * S, topY - 30 * S, 72 * S, 7 * S, 4 * S); ctx.fill();
+    } else if (mood === 'travel'){
+      ctx.fillStyle = 'rgba(255,255,255,0.92)';
+      rr(W / 2 - 26 * S, topY - 27 * S, 52 * S, 5 * S, 3 * S); ctx.fill();
+    } else if (mood === 'memory'){
+      ctx.fillStyle = 'rgba(250,243,226,0.72)';
+      rr(W / 2 - 22 * S, topY - 26 * S, 44 * S, 2.5 * S, 2 * S); ctx.fill();
+    } else {
+      ctx.fillStyle = 'rgba(255,240,210,0.88)';
+      rr(W / 2 - 20 * S, topY - 26 * S, 40 * S, 4 * S, 2 * S); ctx.fill();
+    }
+    ctx.restore();
+  }
+
+  function drawTitle(){
+    var t = (state.title || '').trim();
+    if (!t) return;
+    var S = fontScale();
+    var o = titleOpts();
+    var fit = fitLines(t, o.maxW, 2, o.sizes, o.family, o.weight);
+    var lh = fit.size * (o.lh || 1.2);
+    var totalH = lh * fit.lines.length;
+    var ty = Math.max(Math.round(110 * S), Math.round(H * 0.135));
+    drawTitleAccent(ty - totalH / 2);
+    drawTextLines(fit.lines, fit.size, W / 2, ty, o);
+  }
+
+  function drawCaption(text, alpha){
+    var t = (text || '').trim();
+    if (!t || alpha <= 0.004) return;
+    var S = fontScale();
+    var o = captionOpts();
+    var fit = fitLines(t, o.maxW, 3, o.sizes, o.family, o.weight);
+    var cy = H - Math.max(Math.round(210 * S), Math.round(H * 0.155));
+    ctx.save();
+    ctx.globalAlpha = Math.min(1, alpha);
+    drawTextLines(fit.lines, fit.size, W / 2, cy, o);
+    ctx.restore();
+  }
+
+  function applyMoodWash(){
+    var washes = {
+      warm:'rgba(255,158,82,0.06)',
+      memory:'rgba(16,21,66,0.20)',
+      travel:'rgba(0,162,168,0.045)',
+      promo:'rgba(10,8,4,0.12)'
+    };
+    ctx.fillStyle = washes[state.mood] || washes.warm;
+    ctx.fillRect(0, 0, W, H);
+  }
+
+  function drawScrim(){
+    var S = fontScale();
+    var topCol = state.mood === 'memory' ? '8,11,32' : state.mood === 'travel' ? '3,34,38' : state.mood === 'warm' ? '42,24,10' : '0,0,0';
+    var topA = { warm:0.40, memory:0.52, travel:0.32, promo:0.56 }[state.mood] || 0.4;
+    var botA = { warm:0.64, memory:0.68, travel:0.48, promo:0.76 }[state.mood] || 0.6;
+    var topH = Math.min(H * 0.34, Math.round(620 * S));
+    var g1 = ctx.createLinearGradient(0, 0, 0, topH);
+    g1.addColorStop(0, 'rgba(' + topCol + ',' + topA + ')');
+    g1.addColorStop(0.62, 'rgba(' + topCol + ',' + (topA * 0.32).toFixed(3) + ')');
+    g1.addColorStop(1, 'rgba(' + topCol + ',0)');
+    ctx.fillStyle = g1; ctx.fillRect(0, 0, W, topH);
+
+    var botH = Math.min(H * 0.44, Math.round(840 * S));
+    var g2 = ctx.createLinearGradient(0, H - botH, 0, H);
+    g2.addColorStop(0, 'rgba(0,0,0,0)');
+    g2.addColorStop(0.55, 'rgba(0,0,0,' + (botA * 0.42).toFixed(3) + ')');
+    g2.addColorStop(1, 'rgba(0,0,0,' + botA + ')');
+    ctx.fillStyle = g2; ctx.fillRect(0, H - botH, W, botH);
+  }
+
+  function drawPhoto(img, p, idx){
+    var even = (idx % 2 === 0);
+    var zoom = even ? (1.05 + 0.13 * p) : (1.18 - 0.12 * p);
+    var base = Math.max(W / img.width, H / img.height);
+    var s = base * zoom;
+    var dw = img.width * s, dh = img.height * s;
+    var dx = (W - dw) / 2 + (even ? (p - 0.5) : (0.5 - p)) * W * 0.05;
+    var dy = (H - dh) / 2 + (even ? (0.5 - p) : (p - 0.5)) * H * 0.018;
+    ctx.imageSmoothingEnabled = true;
+    ctx.imageSmoothingQuality = 'high';
+    ctx.drawImage(img, dx, dy, dw, dh);
+  }
+
+  function currentSlides(){
+    return state.photos.map(function(ph){
+      return { img:ph.bitmap, caption:ph.caption || '' };
+    });
+  }
+  function totalDuration(){
+    var n = state.photos.length;
+    if (!n) return 0;
+    return Math.max(0.5, n * state.dur - (n - 1) * XFADE);
+  }
+
+  function drawAt(t, still){
+    var slides = currentSlides();
+    if (!slides.length){
+      ctx.fillStyle = '#14110E'; ctx.fillRect(0, 0, W, H);
+      return;
+    }
+    var d = state.dur, step = d - XFADE;
+    var total = totalDuration();
+    var tt = Math.max(0, Math.min(t, total - 0.001));
+    var idx = Math.min(slides.length - 1, Math.floor(tt / step));
+    if (idx < 0) idx = 0;
+    var localT = tt - idx * step;
+    var prevIdx = idx - 1;
+
+    ctx.save();
+    ctx.fillStyle = '#000';
+    ctx.fillRect(0, 0, W, H);
+
+    var inXfade = (prevIdx >= 0 && localT < XFADE);
+    if (inXfade){
+      drawPhoto(slides[prevIdx].img, Math.min(1, (tt - prevIdx * step) / d), prevIdx);
+      ctx.save();
+      ctx.globalAlpha = Math.max(0, Math.min(1, localT / XFADE));
+      drawPhoto(slides[idx].img, Math.max(0, Math.min(1, localT / d)), idx);
+      ctx.restore();
+    } else {
+      drawPhoto(slides[idx].img, Math.max(0, Math.min(1, localT / d)), idx);
+    }
+
+    applyMoodWash();
+    drawScrim();
+    drawTitle();
+
+    if (inXfade){
+      drawCaption(slides[prevIdx].caption, 1 - localT / XFADE);
+      drawCaption(slides[idx].caption, localT / XFADE);
+    } else {
+      drawCaption(slides[idx].caption, 1);
+    }
+
+    if (!still && tt < 0.32){
+      ctx.fillStyle = 'rgba(0,0,0,' + (1 - tt / 0.32).toFixed(3) + ')';
+      ctx.fillRect(0, 0, W, H);
+    }
+    var remain = total - tt;
+    if (!still && remain < 0.45){
+      ctx.fillStyle = 'rgba(0,0,0,' + Math.max(0, (0.45 - remain) / 0.45).toFixed(3) + ')';
+      ctx.fillRect(0, 0, W, H);
+    }
+    ctx.restore();
+  }
+
+  function drawStill(t){
+    if (!state.photos.length) return;
+    var total = totalDuration();
+    var v = (t === undefined || t === null || t < 0.4) ? Math.min(0.4, Math.max(0, total - 0.01)) : t;
+    v = Math.max(0, Math.min(v, total - 0.001));
+    drawAt(v, true);
+  }
+
+  /* ═══════════════════════════════════════════
+     Web Audio 자동 음악 엔진 (절차적 합성)
+     ═══════════════════════════════════════════ */
+  var AudioCtor = window.AudioContext || window.webkitAudioContext;
+  var sharedCtx = null;
+  var irForCtx = (typeof WeakMap !== 'undefined') ? new WeakMap() : null;
+  var noiseForCtx = (typeof WeakMap !== 'undefined') ? new WeakMap() : null;
+
+  function getAudioCtx(){
+    if (!AudioCtor) return null;
+    if (!sharedCtx){
+      try { sharedCtx = new AudioCtor(); }
+      catch(e){ console.warn('AudioContext 생성 실패', e); sharedCtx = null; }
+    }
+    return sharedCtx;
+  }
+  async function prepareCtx(){
+    var ctxA = getAudioCtx();
+    if (!ctxA) return null;
+    try { if (ctxA.state === 'suspended') await ctxA.resume(); }
+    catch(e){ console.warn('AudioContext 재개 실패', e); }
+    return ctxA;
+  }
+  function makeImpulse(ctxA){
+    if (irForCtx && irForCtx.has(ctxA)) return irForCtx.get(ctxA);
+    var rate = ctxA.sampleRate, len = Math.floor(rate * 2.1);
+    var buf = ctxA.createBuffer(2, len, rate);
+    for (var ch = 0; ch < 2; ch++){
+      var d = buf.getChannelData(ch);
+      for (var i = 0; i < len; i++){
+        var t = i / len;
+        var env = Math.pow(1 - t, 2.8) * (i < rate * 0.015 ? i / (rate * 0.015) : 1);
+        d[i] = (Math.random() * 2 - 1) * env * 0.7;
+      }
+    }
+    if (irForCtx) irForCtx.set(ctxA, buf);
+    return buf;
+  }
+  function getNoise(ctxA){
+    if (noiseForCtx && noiseForCtx.has(ctxA)) return noiseForCtx.get(ctxA);
+    var len = Math.floor(ctxA.sampleRate * 0.3);
+    var buf = ctxA.createBuffer(1, len, ctxA.sampleRate);
+    var d = buf.getChannelData(0);
+    for (var i = 0; i < len; i++) d[i] = Math.random() * 2 - 1;
+    if (noiseForCtx) noiseForCtx.set(ctxA, buf);
+    return buf;
+  }
+  function mtof(m){ return 440 * Math.pow(2, (m - 69) / 12); }
+
+  /* ── 악기 보이스 ── */
+  function playEP(ctxA, out, freq, t, dur, g){
+    var amp = ctxA.createGain();
+    var lp = ctxA.createBiquadFilter();
+    lp.type = 'lowpass'; lp.frequency.value = Math.min(4600, Math.max(900, freq * 7)); lp.Q.value = 0.3;
+    amp.connect(lp); lp.connect(out);
+
+    var o1 = ctxA.createOscillator(); o1.type = 'sine'; o1.frequency.value = freq;
+    o1.connect(amp);
+
+    var o2 = ctxA.createOscillator(); o2.type = 'sine'; o2.frequency.value = freq * 2.004;
+    var g2 = ctxA.createGain();
+    g2.gain.setValueAtTime(0.0001, t);
+    g2.gain.linearRampToValueAtTime(0.20, t + 0.012);
+    g2.gain.exponentialRampToValueAtTime(0.0001, t + Math.min(dur, 0.75));
+    o2.connect(g2); g2.connect(amp);
+
+    var o3 = ctxA.createOscillator(); o3.type = 'triangle'; o3.frequency.value = freq * 0.999; o3.detune.value = -4;
+    var g3 = ctxA.createGain(); g3.gain.value = 0.13;
+    o3.connect(g3); g3.connect(amp);
+
+    var p = amp.gain;
+    p.setValueAtTime(0.0001, t);
+    p.linearRampToValueAtTime(Math.max(0.0002, g), t + 0.012);
+    p.exponentialRampToValueAtTime(Math.max(0.0002, g * 0.38), t + Math.min(0.38, dur * 0.5));
+    p.exponentialRampToValueAtTime(0.0001, t + dur);
+
+    [o1, o2, o3].forEach(function(o){ o.start(t); o.stop(t + dur + 0.06); });
+  }
+
+  function playFelt(ctxA, out, freq, t, dur, g){
+    var amp = ctxA.createGain();
+    var lp = ctxA.createBiquadFilter();
+    lp.type = 'lowpass'; lp.frequency.value = 1500; lp.Q.value = 0.25;
+    amp.connect(lp); lp.connect(out);
+
+    var o1 = ctxA.createOscillator(); o1.type = 'sine'; o1.frequency.value = freq;
+    o1.connect(amp);
+    var o2 = ctxA.createOscillator(); o2.type = 'sine'; o2.frequency.value = freq * 2.002;
+    var g2 = ctxA.createGain();
+    g2.gain.setValueAtTime(0.0001, t);
+    g2.gain.linearRampToValueAtTime(0.13, t + 0.03);
+    g2.gain.exponentialRampToValueAtTime(0.0001, t + Math.min(dur, 1.1));
+    o2.connect(g2); g2.connect(amp);
+    var o3 = ctxA.createOscillator(); o3.type = 'triangle'; o3.frequency.value = freq * 0.999;
+    var g3 = ctxA.createGain(); g3.gain.value = 0.16;
+    o3.connect(g3); g3.connect(amp);
+
+    var p = amp.gain;
+    p.setValueAtTime(0.0001, t);
+    p.linearRampToValueAtTime(Math.max(0.0002, g), t + 0.045);
+    p.exponentialRampToValueAtTime(Math.max(0.0002, g * 0.45), t + Math.min(0.9, dur * 0.45));
+    p.exponentialRampToValueAtTime(0.0001, t + dur);
+
+    [o1, o2, o3].forEach(function(o){ o.start(t); o.stop(t + dur + 0.08); });
+  }
+
+  function playPad(ctxA, out, freq, t, dur, g, attack, release){
+    var amp = ctxA.createGain();
+    var lp = ctxA.createBiquadFilter();
+    lp.type = 'lowpass'; lp.frequency.value = 760; lp.Q.value = 0.18;
+    amp.connect(lp); lp.connect(out);
+    var oscs = [];
+    [-6, 6].forEach(function(det){
+      var o = ctxA.createOscillator();
+      o.type = 'triangle'; o.frequency.value = freq; o.detune.value = det;
+      var og = ctxA.createGain(); og.gain.value = 0.5;
+      o.connect(og); og.connect(amp);
+      oscs.push(o);
+    });
+    var a = Math.min(attack || 1.0, dur * 0.4);
+    var r = Math.min(release || 1.6, dur * 0.5);
+    var holdEnd = t + dur - r;
+    var p = amp.gain;
+    p.setValueAtTime(0.0001, t);
+    p.linearRampToValueAtTime(Math.max(0.0002, g), t + a);
+    if (holdEnd > t + a + 0.01) p.setValueAtTime(Math.max(0.0002, g), holdEnd);
+    p.linearRampToValueAtTime(0.0001, t + dur);
+    oscs.forEach(function(o){ o.start(t); o.stop(t + dur + 0.1); });
+  }
+
+  function playBass(ctxA, out, freq, t, dur, g){
+    var amp = ctxA.createGain();
+    var lp = ctxA.createBiquadFilter();
+    lp.type = 'lowpass'; lp.frequency.value = 430; lp.Q.value = 0.3;
+    amp.connect(lp); lp.connect(out);
+    var o1 = ctxA.createOscillator(); o1.type = 'sine'; o1.frequency.value = freq;
+    o1.connect(amp);
+    var o2 = ctxA.createOscillator(); o2.type = 'triangle'; o2.frequency.value = freq * 2;
+    var g2 = ctxA.createGain(); g2.gain.value = 0.12;
+    o2.connect(g2); g2.connect(amp);
+    var p = amp.gain;
+    p.setValueAtTime(0.0001, t);
+    p.linearRampToValueAtTime(Math.max(0.0002, g), t + 0.02);
+    p.exponentialRampToValueAtTime(Math.max(0.0002, g * 0.58), t + Math.min(dur * 0.55, 0.6));
+    p.exponentialRampToValueAtTime(0.0001, t + dur);
+    [o1, o2].forEach(function(o){ o.start(t); o.stop(t + dur + 0.06); });
+  }
+
+  function playPluck(ctxA, out, freq, t, dur, g){
+    var amp = ctxA.createGain();
+    var lp = ctxA.createBiquadFilter();
+    lp.type = 'lowpass'; lp.frequency.value = Math.min(4800, Math.max(1800, freq * 4.2)); lp.Q.value = 0.6;
+    amp.connect(lp); lp.connect(out);
+    var o1 = ctxA.createOscillator(); o1.type = 'triangle'; o1.frequency.value = freq;
+    o1.connect(amp);
+    var o2 = ctxA.createOscillator(); o2.type = 'sawtooth'; o2.frequency.value = freq * 1.003;
+    var g2 = ctxA.createGain(); g2.gain.value = 0.18;
+    o2.connect(g2); g2.connect(amp);
+    var o3 = ctxA.createOscillator(); o3.type = 'sine'; o3.frequency.value = freq * 2;
+    var g3 = ctxA.createGain();
+    g3.gain.setValueAtTime(0.0001, t);
+    g3.gain.linearRampToValueAtTime(0.24, t + 0.005);
+    g3.gain.exponentialRampToValueAtTime(0.0001, t + Math.min(dur, 0.16));
+    o3.connect(g3); g3.connect(amp);
+    var p = amp.gain;
+    p.setValueAtTime(0.0001, t);
+    p.linearRampToValueAtTime(Math.max(0.0002, g), t + 0.005);
+    p.exponentialRampToValueAtTime(Math.max(0.0002, g * 0.42), t + 0.07);
+    p.exponentialRampToValueAtTime(0.0001, t + dur);
+    [o1, o2, o3].forEach(function(o){ o.start(t); o.stop(t + dur + 0.05); });
+  }
+
+  function playMarimba(ctxA, out, freq, t, dur, g){
+    var amp = ctxA.createGain();
+    var lp = ctxA.createBiquadFilter();
+    lp.type = 'lowpass'; lp.frequency.value = 5200; lp.Q.value = 0.3;
+    amp.connect(lp); lp.connect(out);
+    var o1 = ctxA.createOscillator(); o1.type = 'sine'; o1.frequency.value = freq;
+    o1.connect(amp);
+    var o2 = ctxA.createOscillator(); o2.type = 'sine'; o2.frequency.value = freq * 4.01;
+    var g2 = ctxA.createGain();
+    g2.gain.setValueAtTime(0.0001, t);
+    g2.gain.linearRampToValueAtTime(0.15, t + 0.004);
+    g2.gain.exponentialRampToValueAtTime(0.0001, t + Math.min(dur, 0.11));
+    o2.connect(g2); g2.connect(amp);
+    var o3 = ctxA.createOscillator(); o3.type = 'sine'; o3.frequency.value = freq * 9.2;
+    var g3 = ctxA.createGain();
+    g3.gain.setValueAtTime(0.0001, t);
+    g3.gain.linearRampToValueAtTime(0.045, t + 0.003);
+    g3.gain.exponentialRampToValueAtTime(0.0001, t + 0.045);
+    o3.connect(g3); g3.connect(amp);
+    var p = amp.gain;
+    p.setValueAtTime(0.0001, t);
+    p.linearRampToValueAtTime(Math.max(0.0002, g), t + 0.004);
+    p.exponentialRampToValueAtTime(Math.max(0.0002, g * 0.32), t + 0.055);
+    p.exponentialRampToValueAtTime(0.0001, t + dur);
+    [o1, o2, o3].forEach(function(o){ o.start(t); o.stop(t + dur + 0.04); });
+  }
+
+  function playBell(ctxA, out, freq, t, dur, g){
+    var amp = ctxA.createGain();
+    amp.connect(out);
+    var o1 = ctxA.createOscillator(); o1.type = 'sine'; o1.frequency.value = freq;
+    o1.connect(amp);
+    var o2 = ctxA.createOscillator(); o2.type = 'sine'; o2.frequency.value = freq * 2.01;
+    var g2 = ctxA.createGain(); g2.gain.value = 0.18;
+    o2.connect(g2); g2.connect(amp);
+    var p = amp.gain;
+    p.setValueAtTime(0.0001, t);
+    p.linearRampToValueAtTime(Math.max(0.0002, g), t + 0.012);
+    p.exponentialRampToValueAtTime(0.0001, t + dur);
+    [o1, o2].forEach(function(o){ o.start(t); o.stop(t + dur + 0.05); });
+  }
+
+  function playNoise(ctxA, out, t, dur, g, hpFreq){
+    var src = ctxA.createBufferSource();
+    src.buffer = getNoise(ctxA);
+    var hp = ctxA.createBiquadFilter();
+    hp.type = 'highpass'; hp.frequency.value = hpFreq || 5000;
+    var amp = ctxA.createGain();
+    amp.gain.setValueAtTime(0.0001, t);
+    amp.gain.linearRampToValueAtTime(Math.max(0.0002, g), t + 0.002);
+    amp.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+    src.connect(hp); hp.connect(amp); amp.connect(out);
+    src.start(t, Math.random() * 0.12, dur + 0.02);
+    src.stop(t + dur + 0.04);
+  }
+
+  /* ── 분위기별 편곡 ── */
+  var MUSIC = {
+    warm: {
+      bpm:78, lowpass:2800, reverbWet:0.22, delayWet:0.13, delayTime:0.35, delayFeedback:0.20,
+      chords: [
+        { bass:48, notes:[60,64,67,71] }, // Cmaj7
+        { bass:45, notes:[57,60,64,67] }, // Am7
+        { bass:41, notes:[53,57,60,64] }, // Fmaj7
+        { bass:43, notes:[55,59,62,64] }  // G6
+      ],
+      schedule: function(ctxA, bus, t0, dur, cfg){
+        var beat = 60 / cfg.bpm, bar = beat * 4, end = t0 + dur, bars = Math.ceil(dur / bar);
+        var out = bus.input;
+        for (var b = 0; b < bars; b++){
+          var bt = t0 + b * bar;
+          if (bt > end - 0.9) break;
+          var ch = cfg.chords[b % cfg.chords.length];
+          for (var p = 0; p < ch.notes.length; p++){
+            playPad(ctxA, out, mtof(ch.notes[p]), bt, Math.min(bar + 0.6, end - bt + 0.2), 0.027, 0.9, 1.5);
+          }
+          playBass(ctxA, out, mtof(ch.bass), bt, Math.min(beat * 3.1, end - bt + 0.15), 0.16);
+          var arp = [ch.notes[0], ch.notes[1], ch.notes[2], ch.notes[3], ch.notes[2] + 12, ch.notes[3], ch.notes[2], ch.notes[1]];
+          var vels = [0.90, 0.58, 0.72, 0.56, 0.78, 0.56, 0.66, 0.52];
+          for (var i = 0; i < 8; i++){
+            var nt = bt + i * beat * 0.5 + (i % 2 ? 0.012 : 0);
+            if (nt > end - 0.2) continue;
+            playEP(ctxA, out, mtof(arp[i]), nt, Math.min(1.45, Math.max(0.55, end - nt + 0.35)), 0.088 * vels[i]);
+          }
+          if (b % 2 === 1 && bt + beat * 2.5 < end - 0.4){
+            playBell(ctxA, out, mtof(ch.notes[3] + 12), bt + beat * 2.5, 1.25, 0.032);
+          }
+        }
+      }
+    },
+    memory: {
+      bpm:60, lowpass:2100, reverbWet:0.34, delayWet:0.12, delayTime:0.46, delayFeedback:0.25,
+      chords: [
+        { bass:45, notes:[57,60,64,71] }, // Am9
+        { bass:41, notes:[53,57,60,64] }, // Fmaj7
+        { bass:48, notes:[60,64,67,71] }, // Cmaj7
+        { bass:43, notes:[55,59,62,64] }  // G6
+      ],
+      melody: [
+        [[76,1.4],[72,2.5],[71,3.25]],
+        [[72,1.25],[69,2.55],[67,3.3]],
+        [[76,1.5],[74,2.5],[67,3.35]],
+        [[74,1.25],[71,2.55],[69,3.5]]
+      ],
+      schedule: function(ctxA, bus, t0, dur, cfg){
+        var beat = 60 / cfg.bpm, bar = beat * 4, end = t0 + dur, bars = Math.ceil(dur / bar);
+        var out = bus.input;
+        for (var b = 0; b < bars; b++){
+          var bt = t0 + b * bar;
+          if (bt > end - 1.1) break;
+          var ch = cfg.chords[b % cfg.chords.length];
+          for (var p = 0; p < ch.notes.length; p++){
+            playPad(ctxA, out, mtof(ch.notes[p]), bt, Math.min(bar + 0.9, end - bt + 0.2), 0.029, 1.15, 1.8);
+          }
+          playBass(ctxA, out, mtof(ch.bass), bt, Math.min(beat * 3.4, end - bt + 0.2), 0.105);
+          for (var i = 0; i < ch.notes.length; i++){
+            var nt = bt + i * 0.13;
+            if (nt > end - 0.2) continue;
+            playFelt(ctxA, out, mtof(ch.notes[i]), nt, Math.min(2.55, Math.max(0.9, end - nt + 0.35)), 0.080 * (i === 0 ? 1 : 0.71));
+          }
+          var mel = cfg.melody[b % cfg.melody.length];
+          for (var m = 0; m < mel.length; m++){
+            var mt = bt + mel[m][1] * beat;
+            if (mt > end - 0.25) continue;
+            playFelt(ctxA, out, mtof(mel[m][0]), mt, Math.min(2.25, Math.max(0.8, end - mt + 0.35)), 0.067);
+          }
+          if (b % 2 === 1 && bt + beat * 3.6 < end - 0.4){
+            playBell(ctxA, out, mtof(ch.notes[3] + 24), bt + beat * 3.6, 1.7, 0.018);
+          }
+        }
+      }
+    },
+    travel: {
+      bpm:112, lowpass:4200, reverbWet:0.16, delayWet:0.10, delayTime:0.22, delayFeedback:0.16,
+      chords: [
+        { bass:43, notes:[55,59,62,67] }, // G
+        { bass:50, notes:[57,62,66,69] }, // D
+        { bass:52, notes:[59,64,67,71] }, // Em7
+        { bass:48, notes:[60,64,67,74] }  // Cadd9
+      ],
+      schedule: function(ctxA, bus, t0, dur, cfg){
+        var beat = 60 / cfg.bpm, bar = beat * 4, end = t0 + dur, bars = Math.ceil(dur / bar);
+        var out = bus.input;
+        for (var b = 0; b < bars; b++){
+          var bt = t0 + b * bar;
+          if (bt > end - 0.7) break;
+          var ch = cfg.chords[b % cfg.chords.length];
+          for (var s = 0; s < 4; s++){
+            playPluck(ctxA, out, mtof(ch.notes[s]), bt + s * 0.022, 0.62, 0.050);
+          }
+          var arp = [ch.notes[0], ch.notes[1], ch.notes[2], ch.notes[3], ch.notes[2], ch.notes[1], ch.notes[2], ch.notes[1]];
+          var vels = [1.0, 0.64, 0.80, 0.66, 0.90, 0.66, 0.78, 0.62];
+          for (var i = 0; i < 8; i++){
+            var nt = bt + i * beat * 0.5;
+            if (nt > end - 0.2) continue;
+            playPluck(ctxA, out, mtof(arp[i]), nt, Math.min(0.58, Math.max(0.3, end - nt + 0.2)), 0.092 * vels[i]);
+          }
+          if (bt + beat * 3 < end - 0.3){
+            playPluck(ctxA, out, mtof(ch.notes[3] + 12), bt + beat * 3, 0.7, 0.046);
+          }
+          playBass(ctxA, out, mtof(ch.bass), bt, Math.min(beat * 1.35, end - bt + 0.15), 0.155);
+          if (bt + beat * 2 < end - 0.2){
+            playBass(ctxA, out, mtof(ch.bass), bt + beat * 2, Math.min(beat * 1.45, end - bt - beat * 2 + 0.15), 0.115);
+          }
+          for (var k = 0; k < 4; k++){
+            var sh = bt + (k + 0.5) * beat;
+            if (sh < end - 0.1) playNoise(ctxA, out, sh, 0.05, 0.036, 6200);
+          }
+        }
+      }
+    },
+    promo: {
+      bpm:104, lowpass:3800, reverbWet:0.18, delayWet:0.12, delayTime:0.28, delayFeedback:0.18,
+      chords: [
+        { bass:41, notes:[53,57,60,64] }, // Fmaj7
+        { bass:40, notes:[55,60,64,67] }, // C/E
+        { bass:50, notes:[57,60,62,65] }, // Dm7
+        { bass:43, notes:[55,60,62,65] }  // G7sus4
+      ],
+      schedule: function(ctxA, bus, t0, dur, cfg){
+        var beat = 60 / cfg.bpm, bar = beat * 4, end = t0 + dur, bars = Math.ceil(dur / bar);
+        var out = bus.input;
+        for (var b = 0; b < bars; b++){
+          var bt = t0 + b * bar;
+          if (bt > end - 0.75) break;
+          var ch = cfg.chords[b % cfg.chords.length];
+          var seq = [ch.notes[0], ch.notes[1], ch.notes[2], ch.notes[3]];
+          var pick = [ch.notes[2], ch.notes[3], ch.notes[2], ch.notes[1]];
+          for (var k = 0; k < 4; k++){
+            var nt = bt + k * beat;
+            if (nt > end - 0.18) break;
+            playMarimba(ctxA, out, mtof(seq[k]), nt, Math.min(0.62, Math.max(0.32, end - nt + 0.2)), 0.125);
+            var pk = nt + beat * 0.75;
+            if (pk < end - 0.15) playMarimba(ctxA, out, mtof(pick[k]), pk, 0.34, 0.054);
+          }
+          playBass(ctxA, out, mtof(ch.bass), bt, Math.min(beat * 1.15, end - bt + 0.15), 0.17);
+          if (bt + beat * 2 < end - 0.2){
+            playBass(ctxA, out, mtof(ch.bass), bt + beat * 2, Math.min(beat * 1.6, end - bt - beat * 2 + 0.15), 0.115);
+          }
+          for (var r = 1; r <= 3; r += 2){
+            var ct = bt + r * beat;
+            if (ct < end - 0.1) playNoise(ctxA, out, ct, 0.045, 0.032, 2100);
+          }
+          if (b % 2 === 1 && bt + beat * 1.5 < end - 0.4){
+            playBell(ctxA, out, mtof(ch.notes[3] + 12), bt + beat * 1.5, 0.9, 0.026);
+          }
+        }
+      }
+    }
+  };
+
+  function createInstrumentBus(ctxA, moodKey, compressor){
+    var cfg = MUSIC[moodKey] || MUSIC.warm;
+    var input = ctxA.createGain(); input.gain.value = 1;
+    var low = ctxA.createBiquadFilter();
+    low.type = 'lowpass'; low.frequency.value = cfg.lowpass || 3200; low.Q.value = 0.35;
+    var dry = ctxA.createGain(); dry.gain.value = 0.88;
+    var conv = ctxA.createConvolver(); conv.buffer = makeImpulse(ctxA);
+    var wet = ctxA.createGain(); wet.gain.value = cfg.reverbWet;
+    var delay = ctxA.createDelay(0.9); delay.delayTime.value = cfg.delayTime || 0.3;
+    var fb = ctxA.createGain(); fb.gain.value = cfg.delayFeedback || 0.2;
+    var dFilter = ctxA.createBiquadFilter(); dFilter.type = 'lowpass'; dFilter.frequency.value = 2200;
+    var dWet = ctxA.createGain(); dWet.gain.value = cfg.delayWet || 0.1;
+
+    // 절차적 음악은 개별 노트 게인이 낮아 전체를 한 번에 올려 준다.
+    var sum = ctxA.createGain(); sum.gain.value = 1.75; sum.connect(compressor);
+    input.connect(low);
+    low.connect(dry); dry.connect(sum);
+    low.connect(conv); conv.connect(wet); wet.connect(sum);
+    low.connect(delay); delay.connect(dFilter);
+    dFilter.connect(fb); fb.connect(delay);
+    dFilter.connect(dWet); dWet.connect(sum);
+    return { input:input };
+  }
+
+  function scheduleTrack(ctxA, bus, moodKey, t0, duration){
+    var cfg = MUSIC[moodKey] || MUSIC.warm;
+    cfg.schedule(ctxA, bus, t0, duration, cfg);
+  }
+
+  function buildSession(mode, duration, forRecording){
+    var ctxA = getAudioCtx();
+    if (!ctxA || !duration || duration <= 0) return null;
+    if (mode === 'off') return null;
+    if (mode === 'custom' && !state.customBuffer) return null;
+
+    var t0 = ctxA.currentTime + 0.09;
+    var compressor = ctxA.createDynamicsCompressor();
+    compressor.threshold.value = -16; compressor.knee.value = 18; compressor.ratio.value = 2.6;
+    compressor.attack.value = 0.007; compressor.release.value = 0.24;
+
+    var master = ctxA.createGain();
+    master.gain.value = 0.0001;
+    compressor.connect(master);
+    master.connect(ctxA.destination);
+
+    var dest = null;
+    if (forRecording){
+      dest = ctxA.createMediaStreamDestination();
+      master.connect(dest);
+    }
+
+    var peak = Math.max(0.05, Math.min(1, state.volume || 0.72));
+    try {
+      master.gain.setValueAtTime(0.0001, t0);
+      master.gain.exponentialRampToValueAtTime(peak, t0 + 0.5);
+      var hold = Math.max(t0 + 0.52, t0 + duration - 1.2);
+      master.gain.setValueAtTime(peak, hold);
+      master.gain.linearRampToValueAtTime(0.0001, t0 + duration);
+      master.gain.setValueAtTime(0, t0 + duration + 0.03);
+    } catch(e){
+      master.gain.value = peak;
+    }
+
+    var sources = [];
+    if (mode === 'custom'){
+      var src = ctxA.createBufferSource();
+      src.buffer = state.customBuffer; src.loop = true;
+      var cg = ctxA.createGain(); cg.gain.value = 0.62;
+      src.connect(cg); cg.connect(compressor);
+      src.start(t0); src.stop(t0 + duration + 0.12);
+      sources.push(src);
+    } else {
+      var bus = createInstrumentBus(ctxA, state.mood, compressor);
+      scheduleTrack(ctxA, bus, state.mood, t0, duration);
+    }
+
+    var stopped = false;
+    function stop(){
+      if (stopped) return;
+      stopped = true;
+      try {
+        var now = ctxA.currentTime;
+        master.gain.cancelScheduledValues(now);
+        master.gain.setTargetAtTime(0.0001, now, 0.035);
+      } catch(e){}
+      sources.forEach(function(s){ try{ s.stop(); }catch(e){} });
+      setTimeout(function(){
+        try { master.disconnect(); compressor.disconnect(); } catch(e){}
+      }, 280);
+    }
+    return { ctx:ctxA, t0:t0, duration:duration, master:master, dest:dest, stop:stop };
+  }
+
+  /* ═══════════════════════════════════════════
+     미리보기 재생 / 음악 미리듣기
+     ═══════════════════════════════════════════ */
+  var rafId = null, playFrom = 0, playStart = 0, currentT = 0;
+  var previewSession = null, previewTimer = null;
+
+  function fmtTime(v){ return (Math.round(v * 10) / 10).toFixed(1); }
+  function updateTimeLabel(){
+    var n = state.photos.length;
+    timeLabel.textContent = n ? (fmtTime(currentT) + ' / ' + fmtTime(totalDuration()) + '초') : '0.0 / 0.0초';
+  }
+  function setPlayLabel(){
+    playBtn.textContent = state.playing ? '❚❚ 멈춤' : '▶ 미리보기';
+  }
+  function loop(){
+    if (!state.playing) return;
+    var total = totalDuration();
+    if (!total){ pause(); return; }
+    var elapsed = (performance.now() - playStart) / 1000;
+    currentT = playFrom + elapsed;
+    if (currentT >= total){
+      currentT = currentT % total;
+      playFrom = currentT;
+      playStart = performance.now();
+    }
+    drawAt(Math.min(currentT, total - 0.001));
+    updateTimeLabel();
+    rafId = requestAnimationFrame(loop);
+  }
+  function play(){
+    if (state.playing || !state.photos.length) return;
+    state.playing = true;
+    playFrom = currentT;
+    playStart = performance.now();
+    setPlayLabel();
+    rafId = requestAnimationFrame(loop);
+  }
+  function pause(){
+    state.playing = false;
+    if (rafId) cancelAnimationFrame(rafId);
+    rafId = null;
+    setPlayLabel();
+  }
+  function restartAt(t){
+    var was = state.playing;
+    pause();
+    currentT = Math.max(0, Math.min(t || 0, Math.max(0, totalDuration() - 0.01)));
+    updateTimeLabel();
+    if (was) play(); else drawStill(currentT);
+  }
+
+  function updateListenBtn(){
+    if (state.listening){
+      listenBtn.textContent = '■ 음악 끄기';
+      listenBtn.classList.add('on');
+    } else {
+      listenBtn.textContent = '🔊 미리듣기';
+      listenBtn.classList.remove('on');
+    }
+    listenBtn.disabled = (!state.photos.length || !state.musicOn);
+  }
+  function stopListening(){
+    state.listening = false;
+    if (previewTimer){ clearTimeout(previewTimer); previewTimer = null; }
+    if (previewSession){
+      try { previewSession.stop(); } catch(e){}
+      previewSession = null;
+    }
+    updateListenBtn();
+  }
+  async function toggleListen(){
+    if (state.listening){ stopListening(); return; }
+    if (!state.photos.length) return;
+    if (!state.musicOn){ toast('아래 "음악 빼기"를 풀면 자동 음악을 들을 수 있어요.'); return; }
+    var ctxA = await prepareCtx();
+    if (!ctxA){ toast('이 브라우저에서는 소리를 낼 수 없어요.'); return; }
+    stopListening();
+    var previewDur = Math.min(Math.max(totalDuration(), 6), 12);
+    var mode = state.customBuffer ? 'custom' : 'auto';
+    try {
+      var sess = buildSession(mode, previewDur, false);
+      if (!sess){ toast('지금은 미리듣기를 만들 수 없어요.'); return; }
+      previewSession = sess;
+      state.listening = true;
+      updateListenBtn();
+      previewTimer = setTimeout(function(){ stopListening(); }, Math.round((previewDur + 0.25) * 1000));
+    } catch(e){
+      console.warn('미리듣기 실패', e);
+      state.listening = false; updateListenBtn();
+      toast('음악 미리듣기를 준비하지 못했어요.');
+    }
+  }
+
+  /* ═══════════════════════════════════════════
+     사진 불러오기 · 톤 분석
+     ═══════════════════════════════════════════ */
+  function getTone(src){
+    try {
+      var c = document.createElement('canvas');
+      c.width = 20; c.height = 20;
+      var g = c.getContext('2d', { willReadFrequently:true });
+      g.drawImage(src, 0, 0, 20, 20);
+      var d = g.getImageData(0, 0, 20, 20).data;
+      var r = 0, gg = 0, b = 0, n = d.length / 4;
+      for (var i = 0; i < d.length; i += 4){ r += d[i]; gg += d[i + 1]; b += d[i + 2]; }
+      r /= n; gg /= n; b /= n;
+      var lum = (0.299 * r + 0.587 * gg + 0.114 * b) / 255;
+      var warmth = (r - b) / 255;
+      var tone = 'neutral';
+      if (lum < 0.30) tone = 'dark';
+      else if (lum > 0.84) tone = 'bright';
+      else if (warmth > 0.075) tone = 'warm';
+      else if (warmth < -0.075) tone = 'cool';
+      return { brightness:lum, warmth:warmth, tone:tone };
+    } catch(e){
+      return { brightness:0.5, warmth:0, tone:'neutral' };
+    }
+  }
+
+  function loadViaImg(file){
+    return new Promise(function(resolve, reject){
+      var url = URL.createObjectURL(file);
+      var img = new Image();
+      img.onload = function(){ URL.revokeObjectURL(url); resolve(img); };
+      img.onerror = function(){ URL.revokeObjectURL(url); reject(new Error('이미지를 읽지 못했어요')); };
+      img.src = url;
+    });
+  }
+  function normalize(file){
+    return new Promise(function(resolve, reject){
+      var done = function(src){
+        try {
+          var maxSide = 1600;
+          var scale = Math.min(1, maxSide / Math.max(src.width, src.height));
+          if (scale >= 1){
+            var tone0 = getTone(src);
+            resolve({ bitmap:src, w:src.width, h:src.height, tone:tone0 });
+            return;
+          }
+          var c = document.createElement('canvas');
+          c.width = Math.round(src.width * scale);
+          c.height = Math.round(src.height * scale);
+          var g = c.getContext('2d');
+          g.drawImage(src, 0, 0, c.width, c.height);
+          if (src.close){ try { src.close(); } catch(e){} }
+          var tone = getTone(c);
+          resolve({ bitmap:c, w:c.width, h:c.height, tone:tone });
+        } catch(err){ reject(err); }
+      };
+      if (window.createImageBitmap){
+        createImageBitmap(file, { imageOrientation:'from-image' })
+          .then(done)
+          .catch(function(){ loadViaImg(file).then(done).catch(reject); });
+      } else {
+        loadViaImg(file).then(done).catch(reject);
+      }
+    });
+  }
+
+  function releasePhoto(ph){
+    try { if (ph.url) URL.revokeObjectURL(ph.url); } catch(e){}
+    try { if (ph.bitmap && ph.bitmap.close) ph.bitmap.close(); } catch(e){}
+  }
+
+  async function addSources(items, okMsg, failPrefix){
+    if (recording) return;
+    if (loadingPhotos){ toast('사진을 준비하고 있어요. 잠시만 기다려 주세요.'); return; }
+    var room = MAX_PHOTOS - state.photos.length;
+    if (room <= 0){ toast('사진은 ' + MAX_PHOTOS + '장까지 넣을 수 있어요.'); return; }
+    var list = items.slice(0, room);
+    if (items.length > room) toast('사진은 ' + MAX_PHOTOS + '장까지만 넣을 수 있어요.');
+    loadingPhotos = true;
+    pause();
+    stopListening();
+    if (!state.photos.length) toast('사진을 불러오는 중…');
+    else toast('사진 ' + list.length + '장을 더 불러오는 중…');
+
+    var added = 0, failed = 0;
+    for (var i = 0; i < list.length; i++){
+      var item = list[i];
+      try {
+        var file = item.file;
+        if (!file && item.dataUrl){
+          var blob = await (await fetch(item.dataUrl)).blob();
+          file = new File([blob], item.name || 'photo.jpg', { type:blob.type || 'image/jpeg' });
+        }
+        var res = await normalize(file);
+        state.photos.push({
+          id: uid(),
+          bitmap: res.bitmap,
+          url: URL.createObjectURL(file),
+          name: item.name || file.name || 'photo.jpg',
+          caption: '',
+          manual: false,
+          tone: res.tone
+        });
+        added++;
+      } catch(err){
+        failed++;
+        console.warn('사진 읽기 실패', err);
+      }
+    }
+    loadingPhotos = false;
+    if (!added){
+      toast(failPrefix || '사진을 읽지 못했어요. 다른 사진으로 다시 시도해 주세요.');
+      return;
+    }
+    regenerateAutoCaptions();
+    renderThumbs();
+    renderCapEditor();
+    resultCard.hidden = true;
+    currentT = 0;
+    updateSummary();
+    drawStill(0);
+    updateTimeLabel();
+    if (failed){
+      toast(added + '장은 준비됐어요. ' + failed + '장은 읽지 못했어요.');
+    } else {
+      toast(okMsg || ('사진 ' + added + '장이 들어갔어요. 자막·음악을 자동으로 준비했어요!'));
+    }
+  }
+
+  function addFiles(fileList){
+    var files = Array.prototype.slice.call(fileList || []).filter(function(f){
+      return f && ((f.type && f.type.indexOf('image/') === 0) || /\.(jpe?g|png|webp|heic|heif|bmp|gif)$/i.test(f.name || ''));
+    });
+    if (!files.length){ toast('사진 파일(JPG·PNG)을 골라 주세요.'); return; }
+    addSources(files.map(function(f){ return { file:f, name:f.name }; }));
+  }
+
+  function loadDemo(){
+    if (recording) return;
+    if (loadingPhotos){ toast('사진을 준비하고 있어요. 잠시만 기다려 주세요.'); return; }
+    // 예시는 빈 상태에서 시작한다
+    if (state.photos.length){ clearAllPhotos(true); }
+    var items = DEMO_SOURCES.map(function(src, i){
+      return { dataUrl:src, name:DEMO_NAMES[i] || ('예시 ' + (i + 1) + '.jpg') };
+    });
+    addSources(items, '예시 사진 3장이 들어갔어요. 자막·음악·전환까지 자동으로 준비됐어요!');
+  }
+
+  async function clearAllPhotos(silent){
+    pause();
+    stopListening();
+    state.photos.forEach(releasePhoto);
+    state.photos = [];
+    state.titleManual = false;
+    state.title = MOODS[state.mood].title;
+    currentT = 0;
+    resultCard.hidden = true;
+    progressWrap.hidden = true;
+    regenerateAutoCaptions();
+    renderThumbs();
+    renderCapEditor();
+    updateSummary();
+    updateTimeLabel();
+    if (!silent) toast('사진을 모두 지웠어요.');
+  }
+
+  /* ═══════════════════════════════════════════
+     목록 · 요약 UI
+     ═══════════════════════════════════════════ */
+  function renderThumbs(){
+    var n = state.photos.length;
+    thumbStrip.innerHTML = state.photos.map(function(ph, i){
+      return '<div class="thumb-item" data-id="' + ph.id + '">' +
+        '<div class="thumb-pic">' +
+          '<img class="thumb-img" src="' + ph.url + '" alt="' + (i + 1) + '번 사진">' +
+          '<span class="thumb-num">' + (i + 1) + '</span>' +
+        '</div>' +
+        '<div class="thumb-actions">' +
+          '<button type="button" data-act="left" aria-label="' + (i + 1) + '번 사진 앞으로">‹</button>' +
+          '<button type="button" data-act="right" aria-label="' + (i + 1) + '번 사진 뒤로">›</button>' +
+          '<button type="button" class="del" data-act="del" aria-label="' + (i + 1) + '번 사진 삭제">×</button>' +
+        '</div>' +
+      '</div>';
+    }).join('') +
+      '<button type="button" class="add-tile" id="addMoreBtn" aria-label="사진 더 추가">＋<small>추가</small></button>';
+    loadedPill.textContent = '✓ 사진 ' + n + '장 준비 완료';
+  }
+
+  function renderCapEditor(){
+    if (!state.photos.length){
+      capEditor.innerHTML = '<p class="custom-status" style="margin-top:0">사진을 올리면 자동 자막이 여기에 표시돼요.</p>';
+      return;
+    }
+    capEditor.innerHTML = state.photos.map(function(ph, i){
+      return '<div class="cap-edit-row">' +
+        '<span class="cap-edit-num">' + (i + 1) + '</span>' +
+        '<input class="cap-input" type="text" maxlength="60" data-cap-id="' + ph.id + '" value="' + esc(ph.caption) + '" aria-label="' + (i + 1) + '번 사진 자막">' +
+        '<span class="cap-edit-tag' + (ph.manual ? ' manual' : '') + '" data-tag-id="' + ph.id + '">' + (ph.manual ? '수정' : '자동') + '</span>' +
+      '</div>';
+    }).join('');
+  }
+
+  function updateSummary(){
+    var n = state.photos.length;
+    demoBtn.hidden = n > 0;
+    loadedArea.hidden = n === 0;
+    previewCard.hidden = n === 0;
+    if (n){
+      summaryTitle.textContent = state.title || '제목 없음';
+      summaryCaps.textContent = n + '개 준비 완료';
+      summaryCapsSub.textContent = '“' + (state.photos[0].caption || '') + '”' + (n > 1 ? ' 외 ' + (n - 1) + '개' : '');
+      if (!state.musicOn){
+        summaryMusic.textContent = '음악 꺼짐';
+      } else if (state.customBuffer){
+        summaryMusic.innerHTML = '<span class="music-pill">♪</span>내 음악 · ' + esc(state.customName);
+      } else {
+        summaryMusic.innerHTML = '<span class="music-pill">♪</span>' + esc(MOODS[state.mood].label);
+      }
+      previewMeta.textContent = n + '장 · 약 ' + Math.round(totalDuration()) + '초 · ' + dims().label;
+      makeHint.textContent = '이대로 누르면 자막·음악·전환이 자동으로 들어가요';
+      fitCanvasBox();
+    } else {
+      makeHint.textContent = '사진만 올리면 자막·음악·전환이 알아서 들어가요';
+    }
+    moodDesc.textContent = MOODS[state.mood].desc;
+    updateListenBtn();
+  }
+
+  function fitCanvasBox(){
+    if (previewCard.hidden) return;
+    var d = dims();
+    var hostW = previewCard.clientWidth - 22;
+    if (hostW <= 0) hostW = 332;
+    var vh = window.innerHeight || 800;
+    var maxH = Math.min(vh * 0.42, 430);
+    var w = Math.min(hostW, maxH * d.w / d.h);
+    var h = w * d.h / d.w;
+    canvasBox.style.width = Math.max(140, Math.round(w)) + 'px';
+    canvasBox.style.height = Math.max(80, Math.round(h)) + 'px';
+  }
+
+  function applyRatio(){
+    var d = dims();
+    W = d.w; H = d.h;
+    cv.width = W; cv.height = H;
+    fitCanvasBox();
+    updateSummary();
+    drawStill(currentT);
+    updateTimeLabel();
+  }
+
+  /* ═══════════════════════════════════════════
+     이벤트 연결
+     ═══════════════════════════════════════════ */
+  pickBtn.addEventListener('click', function(){ if (!recording) photoInput.click(); });
+  photoInput.addEventListener('change', function(e){
+    var files = e.target.files;
+    if (files && files.length) addFiles(files);
+    photoInput.value = '';
+  });
+  demoBtn.addEventListener('click', loadDemo);
+
+  // 끌어다 놓기
+  ['dragenter', 'dragover'].forEach(function(ev){
+    pickCard.addEventListener(ev, function(e){
+      e.preventDefault(); e.stopPropagation();
+      if (!recording) pickCard.classList.add('dragging');
+    });
+  });
+  ['dragleave', 'dragend'].forEach(function(ev){
+    pickCard.addEventListener(ev, function(e){
+      e.preventDefault();
+      pickCard.classList.remove('dragging');
+    });
+  });
+  pickCard.addEventListener('drop', function(e){
+    e.preventDefault(); e.stopPropagation();
+    pickCard.classList.remove('dragging');
+    if (recording || loadingPhotos) return;
+    var files = e.dataTransfer && e.dataTransfer.files;
+    if (files && files.length) addFiles(files);
+  });
+  window.addEventListener('dragover', function(e){ e.preventDefault(); });
+  window.addEventListener('drop', function(e){ e.preventDefault(); });
+
+  clearPhotosBtn.addEventListener('click', function(){ if (!recording) clearAllPhotos(false); });
+
+  thumbStrip.addEventListener('click', function(e){
+    if (recording) return;
+    var add = e.target.closest('#addMoreBtn');
+    if (add){ photoInput.click(); return; }
+    var btn = e.target.closest('button[data-act]');
+    if (!btn) return;
+    var item = btn.closest('.thumb-item');
+    if (!item) return;
+    var id = item.getAttribute('data-id');
+    var idx = state.photos.findIndex(function(p){ return p.id === id; });
+    if (idx < 0) return;
+    var act = btn.getAttribute('data-act');
+    if (act === 'left' || act === 'right'){
+      var j = idx + (act === 'left' ? -1 : 1);
+      if (j < 0 || j >= state.photos.length) return;
+      var tmp = state.photos[idx];
+      state.photos[idx] = state.photos[j];
+      state.photos[j] = tmp;
+      regenerateAutoCaptions();
+      renderThumbs();
+      renderCapEditor();
+      updateSummary();
+      restartAt(0);
+    } else if (act === 'del'){
+      var rem = state.photos.splice(idx, 1)[0];
+      if (rem) releasePhoto(rem);
+      if (!state.photos.length){
+        clearAllPhotos(true);
+        toast('사진을 다 지웠어요. 다시 예시로도 해 볼 수 있어요.');
+      } else {
+        regenerateAutoCaptions();
+        renderThumbs();
+        renderCapEditor();
+        updateSummary();
+        restartAt(0);
+      }
+    }
+  });
+
+  moodChips.addEventListener('click', function(e){
+    if (recording) return;
+    var btn = e.target.closest('.mood-chip');
+    if (!btn) return;
+    var mood = btn.getAttribute('data-mood');
+    if (!MOODS[mood] || mood === state.mood) return;
+    state.mood = mood;
+    Array.prototype.forEach.call(moodChips.querySelectorAll('.mood-chip'), function(x){
+      var on = x === btn;
+      x.classList.toggle('on', on);
+      x.setAttribute('aria-pressed', on ? 'true' : 'false');
+    });
+    stopListening();
+    regenerateAutoCaptions();
+    renderCapEditor();
+    updateSummary();
+    drawStill(currentT);
+    updateTimeLabel();
+  });
+
+  titleInput.addEventListener('input', function(){
+    if (recording) return;
+    state.title = titleInput.value;
+    state.titleManual = true; // 비워 둔 것도 사용자가 고른 결과라 자동 제목으로 덮지 않는다.
+    updateSummary();
+    drawStill(currentT);
+  });
+
+  capEditor.addEventListener('input', function(e){
+    if (recording) return;
+    var input = e.target;
+    if (!input || !input.getAttribute || !input.getAttribute('data-cap-id')) return;
+    var id = input.getAttribute('data-cap-id');
+    var ph = state.photos.find(function(p){ return p.id === id; });
+    if (!ph) return;
+    ph.caption = input.value;
+    ph.manual = true;
+    var tag = capEditor.querySelector('[data-tag-id="' + id + '"]');
+    if (tag){ tag.textContent = '수정'; tag.classList.add('manual'); }
+    updateSummary();
+    drawStill(currentT);
+  });
+
+  durSeg.addEventListener('click', function(e){
+    if (recording) return;
+    var b = e.target.closest('button[data-dur]');
+    if (!b) return;
+    Array.prototype.forEach.call(durSeg.querySelectorAll('button'), function(x){ x.classList.remove('on'); });
+    b.classList.add('on');
+    state.dur = parseFloat(b.getAttribute('data-dur')) || 3;
+    stopListening();
+    updateSummary();
+    restartAt(0);
+  });
+
+  ratioSeg.addEventListener('click', function(e){
+    if (recording) return;
+    var b = e.target.closest('button[data-ratio]');
+    if (!b) return;
+    var r = b.getAttribute('data-ratio');
+    if (!RATIOS[r] || r === state.ratio) return;
+    Array.prototype.forEach.call(ratioSeg.querySelectorAll('button'), function(x){ x.classList.remove('on'); });
+    b.classList.add('on');
+    state.ratio = r;
+    stopListening();
+    applyRatio();
+    restartAt(0);
+  });
+
+  muteMusic.addEventListener('change', function(){
+    if (recording){ muteMusic.checked = !muteMusic.checked; return; }
+    state.musicOn = !muteMusic.checked;
+    stopListening();
+    updateSummary();
+  });
+
+  pickCustomMusic.addEventListener('click', function(){
+    if (recording) return;
+    customMusicInput.click();
+  });
+  customMusicInput.addEventListener('change', async function(e){
+    var f = e.target.files && e.target.files[0];
+    customMusicInput.value = '';
+    if (!f || recording) return;
+    var ok = /\.(mp3|wav|m4a|aac|ogg)$/i.test(f.name) || (f.type && f.type.indexOf('audio/') === 0);
+    if (!ok){ toast('음악 파일이 아니에요. MP3·WAV 파일을 골라 주세요.'); return; }
+    var ctxA = await prepareCtx();
+    if (!ctxA){ toast('이 브라우저에서는 음악 파일을 읽을 수 없어요.'); return; }
+    try {
+      toast('음악 파일을 준비하는 중…');
+      var arr = await f.arrayBuffer();
+      var decoded = await new Promise(function(resolve, reject){
+        try {
+          var p = ctxA.decodeAudioData(arr, resolve, reject);
+          if (p && p.then) p.then(resolve, reject);
+        } catch(err){ reject(err); }
+      });
+      state.customBuffer = decoded;
+      state.customName = f.name;
+      state.musicOn = true;
+      muteMusic.checked = false;
+      customStatus.textContent = '🎵 ' + f.name + ' · 약 ' + Math.round(decoded.duration) + '초 · 자동 음악 대신 들어가요';
+      customRemove.hidden = false;
+      stopListening();
+      updateSummary();
+      toast('내 음악을 넣었어요. 자동 음악 대신 들어가요.');
+    } catch(err){
+      console.warn('음악 파일을 읽지 못함', err);
+      toast('이 음악 파일은 읽지 못했어요. MP3 파일로 다시 시도해 주세요.');
+    }
+  });
+  customRemove.addEventListener('click', function(){
+    if (recording) return;
+    state.customBuffer = null;
+    state.customName = '';
+    customRemove.hidden = true;
+    customStatus.textContent = '지금은 분위기에 맞는 자동 음악이 들어가요.';
+    stopListening();
+    updateSummary();
+    toast('내 음악을 뺐어요. 다시 자동 음악이 들어가요.');
+  });
+
+  volumeEl.addEventListener('input', function(){
+    state.volume = Math.max(0, Math.min(1, parseInt(volumeEl.value, 10) / 100));
+    volVal.textContent = volumeEl.value;
+    if (state.listening) stopListening();
+  });
+
+  resetAutoBtn.addEventListener('click', function(){
+    if (recording) return;
+    state.titleManual = false;
+    state.photos.forEach(function(ph){ ph.manual = false; });
+    regenerateAutoCaptions();
+    renderCapEditor();
+    updateSummary();
+    drawStill(currentT);
+    toast('자동 문구로 되돌렸어요.');
+  });
+
+  playBtn.addEventListener('click', function(){
+    if (!state.photos.length) return;
+    if (state.playing) pause(); else play();
+  });
+  listenBtn.addEventListener('click', toggleListen);
+
+  /* ═══════════════════════════════════════════
+     영상 만들기 (Canvas + MediaRecorder)
+     ═══════════════════════════════════════════ */
+  var lastUrl = null;
+
+  function pickMimes(){
+    var cands = [
+      'video/mp4;codecs=avc1.42E01E,mp4a.40.2',
+      'video/mp4;codecs=avc1.42E01E',
+      'video/mp4',
+      'video/webm;codecs=vp9,opus',
+      'video/webm;codecs=vp8,opus',
+      'video/webm'
+    ];
+    var ok = [];
+    for (var i = 0; i < cands.length; i++){
+      try { if (MediaRecorder.isTypeSupported(cands[i])) ok.push(cands[i]); } catch(e){}
+    }
+    return ok;
+  }
+  function stamp(){
+    var d = new Date();
+    var p = function(v){ return (v < 10 ? '0' : '') + v; };
+    return d.getFullYear() + p(d.getMonth() + 1) + p(d.getDate()) + '-' + p(d.getHours()) + p(d.getMinutes());
+  }
+  function setBusy(on){
+    recording = on;
+    document.body.classList.toggle('busy', on);
+    makeBtn.disabled = on;
+    makeBtn.textContent = on ? '영상 만드는 중…' : '✨ 자동으로 쇼츠 만들기';
+  }
+  function finishVideo(blob, type, hasAudio){
+    var ext = (type && type.indexOf('mp4') >= 0) ? 'mp4' : 'webm';
+    var name = '쇼츠-' + stamp() + '.' + ext;
+    if (lastUrl) URL.revokeObjectURL(lastUrl);
+    lastUrl = URL.createObjectURL(blob);
+    resultVideo.src = lastUrl;
+    downloadBtn.href = lastUrl;
+    downloadBtn.setAttribute('download', name);
+    var mb = (blob.size / (1024 * 1024)).toFixed(1);
+    var audioLabel = !state.musicOn ? '무음' : (hasAudio ? (state.customBuffer ? '내 음악 포함' : '자동 음악 포함') : '소리 없음(기기 제한)');
+    fileInfo.textContent = name + ' · ' + W + '×' + H + ' · ' + mb + 'MB · ' + (ext === 'mp4' ? 'MP4' : 'WebM') + ' · ' + audioLabel;
+    resultCard.hidden = false;
+    progressWrap.hidden = true;
+    try { resultCard.scrollIntoView({ behavior:'smooth', block:'center' }); } catch(e){}
+  }
+  function failVideo(msg){
+    progressWrap.hidden = true;
+    setBusy(false);
+    updateSummary();
+    toast(msg || '영상 만들기가 잘 안 됐어요. 다시 한 번 눌러 주세요.');
+  }
+
+  makeBtn.addEventListener('click', async function(){
+    if (recording) return;
+    if (!state.photos.length){
+      toast('먼저 사진을 올려 주세요. 예시로도 바로 해 볼 수 있어요.');
+      try { pickCard.scrollIntoView({ behavior:'smooth', block:'center' }); } catch(e){}
+      pickBtn.focus({ preventScroll:true });
+      return;
+    }
+    if (typeof MediaRecorder === 'undefined'){
+      toast('이 브라우저에서는 영상 만들기를 지원하지 않아요. 크롬 최신 버전에서 열어 주세요.');
+      return;
+    }
+
+    pause();
+    stopListening();
+    resultCard.hidden = true;
+    setBusy(true);
+    progressWrap.hidden = false;
+    barFill.style.width = '0%';
+    progressText.textContent = '만드는 중… 0%';
+    currentT = 0;
+    drawStill(0);
+    updateTimeLabel();
+
+    var total = totalDuration();
+    var sess = null;
+    if (state.musicOn){
+      try {
+        var ctxA = await prepareCtx();
+        if (ctxA){
+          var mode = state.customBuffer ? 'custom' : 'auto';
+          sess = buildSession(mode, total, true);
+        }
+      } catch(e){
+        console.warn('자동 음악 준비 실패', e);
+        sess = null;
+      }
+    }
+
+    var stream = null;
+    try {
+      stream = cv.captureStream(30);
+    } catch(e){
+      failVideo('이 브라우저는 영상 녹화를 지원하지 않아요. 크롬 최신 버전에서 열어 주세요.');
+      return;
+    }
+
+    var hasAudio = false;
+    if (sess && sess.dest){
+      var audioTrack = sess.dest.stream.getAudioTracks()[0];
+      if (audioTrack){ stream.addTrack(audioTrack); hasAudio = true; }
+    }
+
+    var mimes = pickMimes();
+    var rec = null, mime = '';
+    for (var i = 0; i < mimes.length; i++){
+      try {
+        rec = new MediaRecorder(stream, {
+          mimeType: mimes[i],
+          videoBitsPerSecond: 6000000,
+          audioBitsPerSecond: 128000
+        });
+        mime = mimes[i];
+        break;
+      } catch(e){ rec = null; }
+    }
+    if (!rec){
+      try {
+        rec = new MediaRecorder(stream);
+        mime = rec.mimeType || '';
+      } catch(e2){
+        if (sess){ try { sess.stop(); } catch(e3){} }
+        failVideo('영상 녹화를 시작하지 못했어요. 크롬 최신 버전에서 다시 시도해 주세요.');
+        return;
+      }
+    }
+
+    var chunks = [];
+    rec.ondataavailable = function(ev){
+      if (ev.data && ev.data.size) chunks.push(ev.data);
+    };
+    rec.onstop = function(){
+      if (sess){ try { sess.stop(); } catch(e){} }
+      try { stream.getVideoTracks().forEach(function(tr){ tr.stop(); }); } catch(e){}
+      var type = (rec.mimeType || mime || 'video/webm').split(';')[0];
+      var blob = new Blob(chunks, { type:type });
+      if (!blob.size){
+        failVideo('영상 데이터가 비어 있어요. 다시 한 번 시도해 주세요.');
+        return;
+      }
+      finishVideo(blob, type, hasAudio);
+      setBusy(false);
+      updateSummary();
+      currentT = 0;
+      drawStill(0);
+      updateTimeLabel();
+      toast('영상이 완성됐어요! 아래에서 저장하세요.');
+    };
+    rec.onerror = function(){
+      if (sess){ try { sess.stop(); } catch(e){} }
+      failVideo('녹화 중 문제가 생겼어요. 다시 한 번 시도해 주세요.');
+    };
+
+    try {
+      rec.start(250);
+    } catch(e){
+      if (sess){ try { sess.stop(); } catch(e2){} }
+      failVideo('녹화를 시작하지 못했어요. 잠시 후 다시 시도해 주세요.');
+      return;
+    }
+    if (sess && sess.ctx){
+      try { if (sess.ctx.state === 'suspended') sess.ctx.resume(); } catch(e){}
+    }
+
+    var startedAt = performance.now();
+    var done = false;
+    function tick(){
+      if (done) return;
+      var elapsed = (performance.now() - startedAt) / 1000;
+      var t = Math.min(elapsed, total);
+      drawAt(t);
+      currentT = t;
+      updateTimeLabel();
+      var pr = Math.min(100, Math.round((t / total) * 100));
+      barFill.style.width = pr + '%';
+      var left = Math.max(0, Math.ceil(total - t));
+      progressText.textContent = '만드는 중… ' + pr + '%' + (left > 0 ? ' · 약 ' + left + '초 남았어요' : ' · 마무리 중…');
+      if (elapsed >= total){
+        done = true;
+        drawAt(Math.max(0, total - 0.02));
+        setTimeout(function(){
+          try { rec.stop(); } catch(e){ failVideo(); }
+        }, 200);
+        return;
+      }
+      requestAnimationFrame(tick);
+    }
+    requestAnimationFrame(tick);
+  });
+
+  againBtn.addEventListener('click', function(){
+    resultCard.hidden = true;
+    currentT = 0;
+    drawStill(0);
+    updateTimeLabel();
+    try { makeBtn.scrollIntoView({ behavior:'smooth', block:'center' }); } catch(e){}
+    toast('다시 만들 준비가 됐어요.');
+  });
+
+  window.addEventListener('resize', function(){
+    fitCanvasBox();
+    if (state.photos.length && !state.playing) drawStill(currentT);
+  });
+  window.addEventListener('pagehide', function(){
+    pause();
+    stopListening();
+    try { if (sharedCtx && sharedCtx.state === 'running') sharedCtx.suspend(); } catch(e){}
+  });
+
+  /* ═══════════════════════════════════════════
+     초기화
+     ═══════════════════════════════════════════ */
+  function refreshFontsDraw(){
+    if (state.photos.length && !state.playing) drawStill(currentT);
+  }
+  if (document.fonts && document.fonts.load){
+    Promise.all([
+      document.fonts.load('80px "Black Han Sans"'),
+      document.fonts.load('80px "Jua"'),
+      document.fonts.load('700 40px "Gowun Batang"'),
+      document.fonts.load('700 40px "Noto Sans KR"'),
+      document.fonts.load('800 40px "Noto Sans KR"')
+    ]).catch(function(){}).then(refreshFontsDraw);
+    if (document.fonts.ready) document.fonts.ready.then(refreshFontsDraw).catch(function(){});
+  }
+
+  // 초기 상태
+  titleInput.value = state.title;
+  renderCapEditor();
+  updateSummary();
+  updateTimeLabel();
+  fitCanvasBox();
+})();
+</script>
+</body>
+</html>
