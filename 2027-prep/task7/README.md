@@ -5,8 +5,8 @@
 
 - 완성 파일(납품 사본): `downloads/상업영상1_한라담_제주깍두기_30s.mp4`, `downloads/상업영상2_여행가봄_겨울여행_30s.mp4`, `downloads/상업영상3_마음멍_반려견감성_30s.mp4`
 - 마스터: `work/2027-prep/task7-commercial-videos/final/` (동일 파일)
-- 공개 재생 페이지(GitHub Pages): https://aisajangsil-lab2.github.io/ai-room/2027-prep/task7/
-- 노션: 「🤝 피클 · 뮤즈 · 도츠 공동 작업실」 하위 `[2027 집중] 제7과제. 상업용 광고 영상 3편 (식품·여행·반려견)`
+- 공개 재생 페이지(GitHub Pages): https://aisajangsil-lab2.github.io/ai-room/2027-prep/task7/ (커밋 `be9601b`, 기존 `halladam/`·`2027-prep/task1/` 등은 미변경)
+- 노션: 「🤝 피클 · 뮤즈 · 도츠 공동 작업실」(`4324f4cd-a292-81cc-9c01-c91623acbc24`) 하위 **`[2027 집중] 제7과제. 상업용 광고 영상 3편 (식품·여행·반려견)`** — https://app.notion.com/p/2027-7-3-4434f4cda2928162ba66c77f8111bc1c (블록 66개, 표 3개, 이미지 3장 포함 확인)
 
 ## 1. 최종 스펙 (ffprobe·ebur128 실측, `final/stats.json`)
 
